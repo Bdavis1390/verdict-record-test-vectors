@@ -1,0 +1,21 @@
+# Worked examples
+
+Each example is a set of verdict records (draft-wright-verdict-record-03) over records that other authors' drafts
+define. Each one cites its evidence by SHA-256, and each is checked by the reference checker in this repository. Where
+another party's checker exists, the example runs it too and reports agreement and disagreement.
+
+| Example | Owed to | Evidence | Independent checker | State on 26 Nov 2026 |
+|---|---|---|---|---|
+| `pria-v2/` | Laurent Lemonnier | his signed statement at ts.isoluce.net and his fixture at `45fe4b1e2` | his replay, `adapters/pria_reference.py` | 3 of 3 agree, no disagreement |
+| `mckenna-tier2-v2/` | Sarah McKenna | built conduct data; her -03 text decides each case | none exists | 20 of 20 as expected; 20 of 20 deciding sentences in her -03 |
+| `../scitt-composition/` | Justin Dobson, Ziya Yetiş | Justin's registered vectors and Ziya's signed digest list | Justin's `verify_vector.py` (receipts and publisher check) | see that directory |
+
+Owed and not yet here:
+
+- The 120 EUR payment chain through the four parts (approval, execution receipt, outcome, verdict), against the
+  current revisions of each draft.
+- Three use cases that no author owns.
+- Brandon Davis's test cases, and a salted-commitment fixture.
+- Francesco Marinoni Moretto's merchant case, under his name.
+
+Each owed item is a record in Sencor's store, with the trigger that starts it and the condition that closes it.
