@@ -25,6 +25,16 @@
     "citation_depth": 2
   },
   "policy_sha256": "8d5b558e3aee9d0c2eaeb5cbb55edfb17c6bbb321298aa19ce7a33a7b452366b",
+  "expected_under_03": {
+    "state": "released",
+    "steps": {
+      "1": "PASS",
+      "2": "PASS",
+      "3": "PASS"
+    },
+    "rests_on": "-03 Sections 2.2 (actor), 4.2, 4.3 step 3 (judgement). Unchanged from -02.",
+    "decided_by": "It MUST NOT make a step PASS that would otherwise not pass."
+  },
   "expected_under_02": {
     "state": "released",
     "steps": {

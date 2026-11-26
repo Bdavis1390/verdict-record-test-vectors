@@ -29,6 +29,16 @@
     "citation_depth": 2
   },
   "policy_sha256": "8d5b558e3aee9d0c2eaeb5cbb55edfb17c6bbb321298aa19ce7a33a7b452366b",
+  "expected_under_03": {
+    "state": "released",
+    "steps": {
+      "1": "PASS",
+      "2": "PASS",
+      "3": "PASS"
+    },
+    "rests_on": "-03 Sections 4.1, 4.5. Unchanged from -02: no step reads the checker's clock, and no policy member sets an evidence age.",
+    "decided_by": "No step reads the checker's clock."
+  },
   "expected_under_02": {
     "state": "released",
     "steps": {

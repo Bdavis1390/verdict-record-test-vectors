@@ -28,6 +28,16 @@
     "citation_depth": 0
   },
   "policy_sha256": "e238e4cf2d6e36d6ea866075b24d88c0401beac6d22966c0ef0ef71571207745",
+  "expected_under_03": {
+    "state": "held",
+    "steps": {
+      "1": "PASS",
+      "2": "NOT RUN",
+      "3": "NOT RUN"
+    },
+    "rests_on": "-03 Section 4.3 steps 2 and 3. CHANGED from -02. The case's policy lists both IronTrellis formats, and the checker that runs the case holds no rules for either, so step 2 does not rely on either item and is NOT RUN, naming both. Step 3 is NOT RUN: both inputs are bound to items step 2 does not rely on, and the rule is not held. A checker that holds the IronTrellis format rules and its replay would give step 2 PASS and re-run the rule: released if the replay gives the stated result, refused if it does not.",
+    "decided_by": "the policy lists its format, but the checker holds no rules for that format."
+  },
   "expected_under_02": {
     "state": "held",
     "steps": {

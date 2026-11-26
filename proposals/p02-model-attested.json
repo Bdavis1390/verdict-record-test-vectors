@@ -28,6 +28,16 @@
     "citation_depth": 2
   },
   "policy_sha256": "8d5b558e3aee9d0c2eaeb5cbb55edfb17c6bbb321298aa19ce7a33a7b452366b",
+  "expected_under_03": {
+    "state": "released",
+    "steps": {
+      "1": "PASS",
+      "2": "PASS",
+      "3": "PASS"
+    },
+    "rests_on": "-03 Sections 2.2, 4.3 step 2, 7. Unchanged from -02: the attestation is an item that verifies, and no step reads what it says about the model.",
+    "decided_by": "If the rule is judgement, step 3 runs nothing again and PASSes."
+  },
   "expected_under_02": {
     "state": "released",
     "steps": {

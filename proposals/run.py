@@ -1,13 +1,19 @@
-"""Runs the proposal cases through the reference checker and compares each with expected_under_02.
+"""Runs the proposal cases through the reference checker and compares each with expected_under_03.
 
-Run from the repository root:  python3 proposals/run.py
+Run from the repository root:  python3 proposals/run.py [--draft draft-wright-verdict-record-03.xml]
 A disagreement is printed as DIFFERS and is itself a finding, not something to fix by editing the expected value.
+With --draft, each case's expected_under_03.decided_by sentence must occur in the draft's text, as in run_all.py.
+(Until 26 Nov 2026 this compared with expected_under_02, which each case still carries as history.)
 """
 import base64, glob, hashlib, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import vrcheck
 
 here = os.path.dirname(os.path.abspath(__file__))
+draft = None
+if "--draft" in sys.argv:
+    import run_all
+    draft = run_all.draft_text(sys.argv[sys.argv.index("--draft") + 1])
 out = {}
 for path in sorted(glob.glob(os.path.join(here, "p[0-9][0-9]-*.json"))):
     v = json.load(open(path, encoding="utf-8"))
@@ -28,10 +34,13 @@ for path in sorted(glob.glob(os.path.join(here, "p[0-9][0-9]-*.json"))):
             continue
         v = dict(v, evidence_items=v.get("evidence_items", []) + held_items)
     got = vrcheck.run_vector(v)
-    exp = v["expected_under_02"]
+    exp = v["expected_under_03"]
     same = got["state"] == exp["state"] and got["steps"] == exp["steps"]
+    if draft is not None and exp["decided_by"] not in draft:
+        print("NOT IN DRAFT", v["name"], repr(exp["decided_by"]))
+        same = False
     got.pop("held", None)
-    out[v["name"]] = {"reference_checker": got, "agrees_with_expected_under_02": same}
+    out[v["name"]] = {"reference_checker": got, "agrees_with_expected_under_03": same}
     print(("AGREES " if same else "DIFFERS"), v["name"], got["state"], got["steps"], got["reasons"])
 with open(os.path.join(here, "results-reference-checker.json"), "w", encoding="utf-8") as f:
     json.dump(out, f, indent=2, ensure_ascii=False)

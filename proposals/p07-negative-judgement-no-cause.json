@@ -21,6 +21,16 @@
     "citation_depth": 2
   },
   "policy_sha256": "8d5b558e3aee9d0c2eaeb5cbb55edfb17c6bbb321298aa19ce7a33a7b452366b",
+  "expected_under_03": {
+    "state": "released",
+    "steps": {
+      "1": "PASS",
+      "2": "PASS",
+      "3": "PASS"
+    },
+    "rests_on": "-03 Section 4.3 steps 1 to 3. Unchanged from -02.",
+    "decided_by": "An evidence array with no entries passes step 2."
+  },
   "expected_under_02": {
     "state": "released",
     "steps": {

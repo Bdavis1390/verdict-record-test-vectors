@@ -20,7 +20,7 @@
       "named_step": null,
       "summary": "state released; step 1 PASS; step 2 PASS; step 3 PASS"
     },
-    "agrees_with_expected_under_02": true
+    "agrees_with_expected_under_03": true
   },
   "p02-model-attested": {
     "reference_checker": {
@@ -43,7 +43,7 @@
       "named_step": null,
       "summary": "state released; step 1 PASS; step 2 PASS; step 3 PASS"
     },
-    "agrees_with_expected_under_02": true
+    "agrees_with_expected_under_03": true
   },
   "p03-model-proof-after-reply": {
     "reference_checker": {
@@ -70,7 +70,7 @@
       "named_step": "2",
       "summary": "state held; step 1 PASS; step 2 NOT RUN; step 3 PASS"
     },
-    "agrees_with_expected_under_02": true
+    "agrees_with_expected_under_03": true
   },
   "p04-cites-superseded-version": {
     "reference_checker": {
@@ -97,7 +97,7 @@
       "named_step": null,
       "summary": "state released; step 1 PASS; step 2 PASS; step 3 PASS"
     },
-    "agrees_with_expected_under_02": true
+    "agrees_with_expected_under_03": true
   },
   "p05-evidence-age": {
     "reference_checker": {
@@ -124,7 +124,7 @@
       "named_step": null,
       "summary": "state released; step 1 PASS; step 2 PASS; step 3 PASS"
     },
-    "agrees_with_expected_under_02": true
+    "agrees_with_expected_under_03": true
   },
   "p06-salted-commitment": {
     "reference_checker": {
@@ -151,7 +151,7 @@
       "named_step": "2",
       "summary": "state held; step 1 PASS; step 2 NOT RUN; step 3 PASS"
     },
-    "agrees_with_expected_under_02": true
+    "agrees_with_expected_under_03": true
   },
   "p07-negative-judgement-no-cause": {
     "reference_checker": {
@@ -174,7 +174,7 @@
       "named_step": null,
       "summary": "state released; step 1 PASS; step 2 PASS; step 3 PASS"
     },
-    "agrees_with_expected_under_02": true
+    "agrees_with_expected_under_03": true
   },
   "p08-irontrellis-refusal": {
     "reference_checker": {
@@ -203,6 +203,6 @@
       "named_step": "2",
       "summary": "state held; step 1 PASS; step 2 NOT RUN; step 3 NOT RUN"
     },
-    "agrees_with_expected_under_02": false
+    "agrees_with_expected_under_03": true
   }
 }
