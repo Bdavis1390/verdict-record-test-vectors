@@ -14,6 +14,10 @@ case he raised by mail, are what -03 closes; see "What -03 settled" below. His r
 containers, `proposals/` or `interop/`. The vectors do not test signing or containers: Section 3 leaves those to the container, so each vector
 supplies the record's upper time bound directly as a checker input.
 
+`scitt-composition/` holds Sencor's verdict records over the three SCITT composition test vectors of
+https://sebbi.pro/scitt-vectors, signed as SCITT Signed Statements and registered at sebbi.pro, with their rule
+text, evidence and an offline check (`python3 scitt-composition/check.py`). See scitt-composition/README.md.
+
 The vectors a01–f01 were written for -01 (f01 now holds the Appendix A.1 example of -03). The vectors a15–a18 and
 g31–g46 were added for -03, one for each behaviour -02 left to the checker that -03 now states. The vectors g01–g30
 and h01–h04 were added for -02: inputs bound to evidence, the evidence-only policy, the
