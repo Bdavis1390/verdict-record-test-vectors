@@ -15,6 +15,11 @@ Section 3, the default), unless you hold an earlier one.
 
 Beside each state it reports two things no step relies on: whether the Transparency Service receipt holds for the
 statement (mmr_receipt.py), and the state of the version the record supersedes (-03 Section 4.4).
+
+--current answers a separate question: is the record still current? A record stays true for the list version it
+cites. With --current the check also reads the publisher's live signed list, verifies its signature against your
+anchors, re-runs the rule, and says whether the cited list has changed since the record was written, whether the
+rule still gives the record's result, and which later version held here supersedes it.
 """
 import base64, datetime, glob, hashlib, json, os, sys
 
@@ -49,6 +54,64 @@ def fetch():
                 print("fetched", h[:16], "from", u)
                 break
             print("fetch", h[:16], "from", u, "gave other bytes; not kept")
+
+
+def currency(rec, rp, items, anchors, by_digest):
+    """--current: is this record still current? A record stays true for the list version it cites. This reads the
+    publisher's live signed list (URL in config.json), checks its Sigstore bundle against the anchors you hold, re-runs
+    the rule over it, and says whether the cited list has changed and whether the rule still gives the record's
+    result. It also names any later version of the record held in this repository. It needs the network; nothing
+    else in this check does. It runs no Sencor code beyond the files in this directory."""
+    import urllib.request
+    import held_figure_reliance as H
+    cfg = json.load(open(os.path.join(HERE, "config.json")))
+    name = os.path.basename(os.path.dirname(rp))
+    pub = cfg["publishers"][cfg["subjects"][name]["publisher"]]
+
+    def get(u):
+        u = u + "?reliance=" + os.urandom(8).hex()  # a value no edge cache holds: the publisher's own copy, now
+        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (compatible; verdict-check/1)",
+                                                 "Cache-Control": "no-cache"})
+        return urllib.request.urlopen(req, timeout=60).read()
+    cited = rec["evidence"][2]["sha256"]
+    out = {"cited_list_sha256": cited, "read_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+    if cited in items:
+        out["cited_list_sequence"] = json.loads(items[cited]["bytes"]).get("sequence")
+    try:
+        lb, bb = get(pub["list_url"]), get(pub["bundle_url"])
+    except Exception as e:
+        return dict(out, current=None, answer="CANNOT SAY: the live list could not be read (%s)" % e)
+    live_sha = hashlib.sha256(lb).hexdigest()
+    out.update(live_list_url=pub["list_url"], live_list_sha256=live_sha,
+               live_list_sequence=json.loads(lb).get("sequence"), cited_record_changed=live_sha != cited)
+    try:
+        signed_digest, signed_at = H.bundle_verify(bb, anchors)
+    except Exception as e:
+        return dict(out, current=None, answer="CANNOT SAY: the live list's Sigstore bundle does not verify (%s)" % e)
+    if signed_digest != live_sha:
+        return dict(out, current=None, answer="CANNOT SAY: the live bundle signs another list version (publisher "
+                                              "mid-update); run again")
+    relied_bytes = items.get(rec["evidence"][1]["sha256"], {}).get("bytes")
+    if relied_bytes is None:
+        return dict(out, current=None, answer="CANNOT SAY: the receipt payload (evidence[1]) is not held")
+    result = H.FigureReliance.rerun({"list": json.loads(lb), "relied": json.loads(relied_bytes)["receipt"]["inputs"]})
+    same = json.dumps(result["relied"], sort_keys=True) == json.dumps(rec["check"]["result"]["relied"], sort_keys=True)
+    rd = hashlib.sha256(open(rp, "rb").read()).hexdigest()
+    later = sorted(os.path.relpath(p, HERE) for d, p in by_digest.items()
+                   if json.loads(open(p, "rb").read()).get("supersedes") == rd)
+    out.update(result_at_write=[r["state"] for r in rec["check"]["result"]["relied"]],
+               result_now=[r["state"] for r in result["relied"]], later_versions_held_here=later,
+               current=bool(same and not later))
+    if out["current"]:
+        out["answer"] = ("CURRENT: the cited list is unchanged" if not out["cited_record_changed"] else
+                         "CURRENT: the list moved from sequence %s to %s; the rule gives the same result" % (
+                             out.get("cited_list_sequence"), out["live_list_sequence"]))
+    else:
+        out["answer"] = ("NOT CURRENT: the cited list changed (sequence %s to %s); the rule now gives %s, not %s. %s" % (
+            out.get("cited_list_sequence"), out["live_list_sequence"], out["result_now"], out["result_at_write"],
+            ("Superseded here by " + ", ".join(later) + ".") if later else
+            "No later version is held here; the writer writes one when someone relies on it."))
+    return out
 
 
 def main():
@@ -106,6 +169,9 @@ def main():
         for s in ("1", "2", "3"):
             if rep["steps"] and rep["steps"][s] != "PASS":
                 print("   step", s, rep["steps"][s], "-", rep["reasons"].get(s))
+        if "--current" in sys.argv:
+            row["currency"] = currency(rec, rp, items, anchors, by_digest)
+            print("   currency:", row["currency"]["answer"])
     p = arg("--out", None)
     if p:
         json.dump(out, open(p, "w"), indent=1, sort_keys=True)

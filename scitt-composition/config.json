@@ -1,6 +1,5 @@
 {
  "key_file": "~/.clawdbot/keys/record-writer/writer.ed25519",
- "poll_interval_seconds": 900,
  "publishers": {
   "financeratecalc": {
    "bundle_url": "https://financeratecalc.com/transparency/statement-digests.sigstore.json",
@@ -9,9 +8,9 @@
    "repo": "financeratecalc/financeratecalc.github.io"
   }
  },
+ "reliance_socket": "sencor-verdict-reliance.sock",
  "service_key_x": "f8f3fbc3ec304d7c79a510b2f469d9996b4c56be4be65bbd726742dfd22eed49",
  "state_dir": "~/.clawdbot/verdicts-over-vectors",
- "stopgap": "The writer learns of a change by asking the publisher's signed digest list on a clock (every 900 s, conditional GET). No event is offered: the list is a static file signed through Sigstore, and no notification reaches a party outside the repository. Retires when the publisher offers a notification for the list, or for a subject when every record it cites is final at its publisher.",
  "subjects": {
   "current": {
    "check_url": "https://frc-mcp.ziyetis.workers.dev/statement/official-hud-lpt-2026-08-serious-delinquency-rate",
@@ -51,6 +50,7 @@
   }
  },
  "transparency_service": "https://sebbi.pro",
+ "trigger": "Reliance. A version is written when someone relies on a verdict (the socket sencor-verdict-writer.socket, or writer.py rely) and the rule over the publisher's live signed list gives a result that differs from the latest version's. No timer, polling loop or fixed interval starts the writer. The publisher offers no change event.",
  "user_agent": "Mozilla/5.0 (compatible; verdict-writer/1)",
  "vantage": {
   "from": "one server in Helsinki, Finland (Hetzner); direct HTTPS; no proxy, no cache of its own"

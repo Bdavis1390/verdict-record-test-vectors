@@ -38,11 +38,22 @@ only an upper time bound. So the bytes do not order the receipt before revision 
 
 ## How a record stays true
 
-`writer.py` re-runs the rule over the publisher's current list for each subject. When the result changes, it writes
-the next version. The next version supersedes the one before (-03 Section 6), and it is signed and registered. Its
-`inputs` header names the version before, so sebbi.pro holds the chain. The writer checks every 900 seconds,
-because the publisher offers no notification. That is a stopgap. It ends when the publisher offers a
-notification, or for a subject when its cited records are final.
+A record stays true for the list version it cites. Whether it is still current matters only when someone relies on
+it. So currency is answered at that moment.
+
+- A reader runs `python3 scitt-composition/check.py --fetch --current`. The check reads the publisher's live signed
+  list and verifies its signature. It re-runs the rule over that list. It says whether the cited list has changed,
+  whether the rule still gives the record's result, and which later version held here supersedes the record.
+- Inside Sencor, a process that relies on a verdict asks the writer (`writer.py ask <vector> [version]`). The writer
+  reads the live list and answers the same question. When the rule's result differs from the latest version's, the
+  writer writes the next version at that moment. The next version supersedes the one before (-03 Section 6). It is
+  signed and registered, and its `inputs` header names the version before, so sebbi.pro holds the chain.
+
+No timer starts the writer. The publisher's site, its repository, Rekor and sebbi.pro offer no change notification
+that reaches Sencor (read on 26 Nov 2026). If one appears, it becomes a second way to start the writer.
+
+The publisher's site is served through a cache with a 600-second limit. A currency answer is as recent as the copy
+that the publisher's host serves.
 
 ## Re-run the check offline
 
@@ -73,7 +84,7 @@ version a record supersedes. No step relies on either.
 |---|---|
 | RULE.md | The rule and the four evidence formats, specified. This file is the authority. |
 | held_figure_reliance.py | One implementation of RULE.md, held by the checker. |
-| check.py | The offline check over every record. |
+| check.py | The offline check over every record. `--current` also asks the live list whether each record is still current. |
 | writer.py, config.json | The writer, and its subjects. |
 | anchors.json | One choice of trust anchors, with where and when each was read. |
 | policy.json | The checker policy. |

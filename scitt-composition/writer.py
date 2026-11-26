@@ -17,14 +17,22 @@ CONDITIONS OF EMISSION. A version is written only when it carries its rule, its 
 item it cites, and a list version whose signature bundle verifies. A list that changed but whose bundle does not
 yet verify is reported in the heartbeat and not used: the publisher commits the list and its bundle separately.
 
-STOPGAP, labelled (also in each record's body and in the commit message). The writer learns of a change by asking
-the publisher's list on a clock (a systemd user timer; interval in config.json), with a conditional GET. No event
-is offered: the list is a static file on GitHub Pages, signed through Sigstore, and neither the publisher, GitHub
-Pages nor Rekor sends a notification to a party that does not own the repository. Retires when the publisher
-offers a notification (a WebSub hub on the list, or a Transparency Service subscription), or for a subject when its
-cited records are final.
+WHAT STARTS IT: RELIANCE, NOT A CLOCK (verdicts-on-reliance leg, 26 Nov 2026). A verdict says what held for the
+list version it cites, and stays true for that version. Whether it is still CURRENT matters only when someone relies
+on it. So currency is answered at the point of reliance: `rely` re-reads the publisher's live signed list, re-runs
+the rule, and answers whether the cited record has changed, whether the verdict is current, and which version
+supersedes it. When the rule's answer differs from the latest version's, `rely` writes and registers the
+superseding version at that moment. Between reliances nothing runs, because nobody relies.
+Sencor's reliance route is the socket unit sencor-verdict-writer.socket: each connection starts this writer once
+(`serve`), and the journal records it. `ask` is the client. A reader outside Sencor runs check.py --current, which
+answers the same question from the live list with no Sencor code.
+The publisher, GitHub Pages, Rekor and sebbi.pro offer Sencor no change event (read 26 Nov 2026: no WebSub hub on the
+list, MCP resources without `subscribe`, no subscription path in Rekor's API or sebbi.pro's spec). If one appears,
+reacting to it is a second route into `rely`, not a clock.
+The 900 s timer of 26 Nov (sencor-verdict-writer.timer) is disabled. `watch` remains for a person who asks for every
+subject at once; nothing starts it on a schedule.
 
-The private key is read from its file and never printed. Run: writer.py emit <subject> [--list F --bundle F --reason T] | register <subject> <version> | watch | status | refusal-test <iss> <sub> <digest>.
+The private key is read from its file and never printed. Run: writer.py rely <subject> [version] [--no-write] | ask <subject> [version] | serve | emit <subject> [--list F --bundle F --reason T] | register <subject> <version> | watch | status | refusal-test <iss> <sub> <digest>.
 """
 import base64, datetime, hashlib, json, os, secrets, sys, time, urllib.error, urllib.request
 
@@ -38,7 +46,7 @@ STATE = os.path.join(STATE_DIR, "state.json")
 HEARTBEAT = os.path.join(STATE_DIR, "heartbeat.jsonl")
 UA = CONFIG["user_agent"]
 WRITER = CONFIG["writer"]
-STOPGAP = CONFIG["stopgap"]
+TRIGGER = CONFIG["trigger"]
 
 
 def now():
@@ -178,12 +186,15 @@ def publisher_check(subject, digest):
             "relied_on_by_any_step": False}
 
 
-def fetch_list(pub, etag=None):
-    st, lb, hdr = http(pub["list_url"], etag=etag)
+def fetch_list(pub, etag=None, fresh=False):
+    """fresh=True (every reliance): a query value no edge cache holds, so the answer reads the publisher's own copy."""
+    q = ("?reliance=" + secrets.token_hex(8)) if fresh else ""
+    st, lb, hdr = http(pub["list_url"] + q, etag=etag)
     if st == 304:
         return {"status": 304}
-    bst, bb, _ = http(pub["bundle_url"])
-    return {"status": st, "list": lb, "etag": hdr.get("etag"), "bundle_status": bst, "bundle": bb}
+    bst, bb, _ = http(pub["bundle_url"] + q)
+    return {"status": st, "list": lb, "etag": hdr.get("etag"), "bundle_status": bst, "bundle": bb,
+            "served_age_s": hdr.get("age")}  # the publisher's host (GitHub Pages) may serve a copy up to its max-age old
 
 
 def list_signed(lb, bb, anchors):
@@ -292,7 +303,7 @@ def emit(name, subj, st, list_bytes, bundle_bytes, reason, do_register=True):
                     "publisher_checks": pcs,
                     "notes": subj.get("notes", []) + ([reason] if reason else []),
                     "rule_text": "scitt-composition/RULE.md, in the repository that publishes this record",
-                    "stopgap": STOPGAP}}
+                    "trigger": TRIGGER}}
     if version == 1:
         rec.pop("supersedes")
     rb = canon(rec)
@@ -408,6 +419,103 @@ def cmd_watch():
         st = load_state()
 
 
+def _states(result):
+    return [r["state"] for r in result["relied"]]
+
+
+def rely(name, version=None, write=True, via="cli"):
+    """The point of reliance. Reads the publisher's live list on every call (no conditional request, no cache of its
+    own), re-runs the rule, and answers whether the relied-on version is current. Writes the superseding version
+    when the rule's answer differs from the latest version's. Returns the answer and records it in the heartbeat."""
+    t0 = time.monotonic()
+    st = load_state()
+    subj = CONFIG["subjects"][name]
+    vs = st["subjects"][name]["versions"]
+    v = vs[-1] if version is None else vs[int(version) - 1]
+    latest = vs[-1]
+    ans = {"event": "relied", "via": via, "subject": name, "version_relied_on": v["version"],
+           "entry_id_relied_on": v["entry_id"], "cited_list_sequence": v["list_sequence"],
+           "cited_list_sha256": v["list_sha256"], "result_at_write": _states(v["result"])}
+    f = fetch_list(CONFIG["publishers"][subj["publisher"]], fresh=True)
+    if f["status"] != 200:
+        ans.update(current=None, answer="cannot say: the live list gave HTTP %s" % f["status"])
+    else:
+        ok, why = list_signed(f["list"], f["bundle"], json.load(open(os.path.join(HERE, "anchors.json"))))
+        live = json.loads(f["list"])
+        ans.update(live_list_sequence=live.get("sequence"), live_list_sha256=sha(f["list"]),
+                   cited_record_changed=sha(f["list"]) != v["list_sha256"], live_list_signed=ok,
+                   live_list_served_age_s=f.get("served_age_s"))
+        if not ok:
+            ans.update(current=None, answer="cannot say: the live list is not signed yet (%s)" % why)
+        else:
+            stmt = fetch_registered_statement(subj["entry_id"])
+            relied = json.loads(H.cose_open(stmt)[2])["receipt"]["inputs"]
+            result = H.FigureReliance.rerun({"list": live, "relied": relied})
+            ans["result_now"] = _states(result)
+            same_v = json.dumps(result["relied"], sort_keys=True) == json.dumps(v["result"]["relied"], sort_keys=True)
+            same_latest = json.dumps(result["relied"], sort_keys=True) == json.dumps(latest["result"]["relied"], sort_keys=True)
+            if not same_latest and write:
+                reason = ("Re-issued at the point of reliance (%s): the publisher's signed list moved from sequence %s to "
+                          "%s, and the rule's result changed from %s to %s." % (
+                              via, latest["list_sequence"], result["list_sequence"], _states(latest["result"]),
+                              _states(result)))
+                e = emit(name, subj, st, f["list"], f["bundle"], reason)
+                vs = load_state()["subjects"][name]["versions"]
+                ans["written"] = {"version": e["version"], "entry_id": vs[-1]["entry_id"],
+                                  "registration_status": vs[-1]["registration_status"]}
+            later = [{"version": x["version"], "entry_id": x["entry_id"], "result": _states(x["result"])}
+                     for x in vs if x["version"] > v["version"]]
+            ans["superseded_by"] = later
+            ans["current"] = bool(same_v and not later)
+            ans["answer"] = (("current: the cited list is unchanged" if not ans["cited_record_changed"] else
+                              "current: the list moved from sequence %s to %s and the rule gives the same result" % (
+                                  v["list_sequence"], result["list_sequence"])) if ans["current"] else
+                             "not current: the rule over the live list gives %s; superseded by version %s" % (
+                                 _states(result), later[-1]["version"] if later else "none written (--no-write)"))
+    ans["took_seconds"] = round(time.monotonic() - t0, 3)
+    beat(ans)
+    return ans
+
+
+def cmd_serve():
+    """Started by sencor-verdict-writer.socket (Accept=no): answers the connection that started it, then any
+    connection already queued, and exits. Request: one line, `rely <subject> [version] [--no-write]`."""
+    import socket
+    if os.environ.get("LISTEN_PID") != str(os.getpid()) or os.environ.get("LISTEN_FDS") != "1":
+        sys.exit("serve runs only when started by sencor-verdict-writer.socket")
+    ls = socket.socket(fileno=3)
+    first = True
+    while True:
+        ls.setblocking(first)
+        try:
+            conn, _ = ls.accept()
+        except BlockingIOError:
+            break
+        first = False
+        with conn:
+            conn.settimeout(30)  # bounds a stalled client's read; it does not decide when work runs
+            try:
+                words = conn.makefile("r").readline(512).split()
+                if len(words) >= 2 and words[0] == "rely" and words[1] in CONFIG["subjects"]:
+                    ver = next((w for w in words[2:] if w.isdigit()), None)
+                    out = rely(words[1], ver, write="--no-write" not in words, via="socket")
+                else:
+                    out = {"error": "request: rely <subject> [version] [--no-write]; subjects: %s" % sorted(CONFIG["subjects"])}
+            except Exception as e:  # the answer says so; the next connection still gets served
+                out = {"error": "%s: %s" % (type(e).__name__, e)}
+                beat({"event": "rely_failed", "via": "socket", "error": out["error"]})
+            conn.sendall((json.dumps(out, sort_keys=True) + "\n").encode())
+
+
+def cmd_ask(name, version=None, no_write=False):
+    """Sencor's client for the reliance route: one connection to the socket, one answer."""
+    import socket
+    s = socket.socket(socket.AF_UNIX)
+    s.connect(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid()), CONFIG["reliance_socket"]))
+    s.sendall(("rely %s%s%s\n" % (name, " %s" % version if version else "", " --no-write" if no_write else "")).encode())
+    print(s.makefile("r").readline().strip())
+
+
 def cmd_status():
     st = load_state()
     for name, s in sorted(st["subjects"].items()):
@@ -437,6 +545,12 @@ if __name__ == "__main__":
         cmd_emit(a[1], **kw)
     elif a[:1] == ["register"]:
         register_version(a[1], int(a[2]))
+    elif a[:1] == ["rely"]:
+        rely(a[1], next((w for w in a[2:] if w.isdigit()), None), write="--no-write" not in a)
+    elif a[:1] == ["serve"]:
+        cmd_serve()
+    elif a[:1] == ["ask"]:
+        cmd_ask(a[1], next((w for w in a[2:] if w.isdigit()), None), "--no-write" in a)
     elif a[:1] == ["watch"]:
         cmd_watch()
     elif a[:1] == ["status"]:
