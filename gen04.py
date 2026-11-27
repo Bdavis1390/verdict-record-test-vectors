@@ -36,7 +36,7 @@ UB = "2026-11-01T12:00:00.000000Z"
 POLICY = {"judgement_kinds": ["model-decision"], "formats": [OPAQUE, NEVER, VR], "citation_depth": 2}
 JITEM = b'{"m":5,"n":7,"s":"seven"}'
 P3 = {"1": "PASS", "2": "PASS", "3": "PASS"}
-BRANDON = "Brandon Davis, WS-IETF-VR-002"
+BRANDON = "Brandon Ray Davis, WS-IETF-VR-002"
 
 
 def rec(**over):

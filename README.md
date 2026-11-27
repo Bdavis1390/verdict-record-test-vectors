@@ -169,7 +169,7 @@ case's positive inputs with each dimension's answer replaced: the held rule give
 
 The checker and these vectors follow the -04 working copy. -04 is not posted; posting it is Darren Wright's act.
 
-- **Times are compared as the instants they name, never as text** (-04 Section 4.3). Brandon Davis (WorldShepherd R&D)
+- **Times are compared as the instants they name, never as text** (-04 Section 4.3). Brandon Ray Davis (WorldShepherd R&D)
   sent fifteen time probes, WS-IETF-VR-002. Run unchanged at a867a23, the checker held an offset bound that is really
   earlier, released one that is really later, released an invalid date, and crashed on a missing record bound. It now
   reads each upper time bound as an RFC 3339 instant. A bound that names no instant FAILs step 2. With no record bound,
