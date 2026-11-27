@@ -39,6 +39,8 @@ import base64, datetime, hashlib, json, os, secrets, sys, time, urllib.error, ur
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cbor, mmr_receipt, held_figure_reliance as H
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from vrcheck import json_equal  # noqa: E402  the checker's own JSON value equality
 
 CONFIG = json.load(open(os.path.join(HERE, "config.json")))
 STATE_DIR = os.path.expanduser(CONFIG["state_dir"])
@@ -452,8 +454,9 @@ def rely(name, version=None, write=True, via="cli"):
             relied = json.loads(H.cose_open(stmt)[2])["receipt"]["inputs"]
             result = H.FigureReliance.rerun({"list": live, "relied": relied})
             ans["result_now"] = _states(result)
-            same_v = json.dumps(result["relied"], sort_keys=True) == json.dumps(v["result"]["relied"], sort_keys=True)
-            same_latest = json.dumps(result["relied"], sort_keys=True) == json.dumps(latest["result"]["relied"], sort_keys=True)
+            # Results are compared as JSON values (-03/-04 Section 4.3), not as their serialized text.
+            same_v = json_equal(result["relied"], v["result"]["relied"])
+            same_latest = json_equal(result["relied"], latest["result"]["relied"])
             if not same_latest and write:
                 reason = ("Re-issued at the point of reliance (%s): the publisher's signed list moved from sequence %s to "
                           "%s, and the rule's result changed from %s to %s." % (

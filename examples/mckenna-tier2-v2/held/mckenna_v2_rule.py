@@ -9,8 +9,28 @@ with the two -03 conditions on a mechanical check (Section 6.3, quoted):
 and the Tier 1 tolerance (Section 6.2: "Figures are compared within a tolerance stated in the Certifier's policy").
 The corroborating figure comes from a site statement or an intermediary witness (Section 6.2.1). OUR reading."""
 
+import decimal
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+from vrcheck import instant  # noqa: E402  the reference checker's time parser (-04 Section 2.1)
+
 SOURCE = {"url": "https://www.ietf.org/archive/id/draft-mckenna-webbotauth-collection-attestation-03.txt",
           "note": "test rule for the Tier 2 example, version 2"}
+
+
+def interval(s):
+    """An interval start/end is compared as the two instants it names, not as text. Each end is an RFC 3339 time;
+    seconds may be left out, as this example writes them (2026-11-25T00:00Z)."""
+    if not isinstance(s, str) or s.count("/") != 1:
+        raise ValueError("not start/end")
+    out = []
+    for t in s.split("/"):
+        if len(t) >= 17 and t[16] in "Zz+-":
+            t = t[:16] + ":00" + t[16:]
+        out.append(instant(t))
+    return tuple(out)
 
 
 class ConductWithinCertifierPolicy:
@@ -25,8 +45,15 @@ class ConductWithinCertifierPolicy:
             return ["the rule's inputs are exactly " + ", ".join(cls.INPUTS)]
         out = []
         for n in ("max_ceiling", "ceiling", "peak", "observed_peak", "tolerance_pct", "reaction_time_s", "unslowable"):
-            if n in v and (not isinstance(v[n], (int, float)) or isinstance(v[n], bool)):
+            # A number is any JSON number: the checker hands fractions from evidence as Decimal (-03 4.3).
+            if n in v and (not isinstance(v[n], (int, float, decimal.Decimal)) or isinstance(v[n], bool)):
                 out.append("input %s is not a number" % n)
+        for n in ("interval_c", "interval_o"):
+            if n in v:
+                try:
+                    interval(v[n])
+                except ValueError as x:
+                    out.append("input %s is not an interval of two times (%s)" % (n, x))
         for n in ("require_robots", "robots_followed"):
             if n in v and not isinstance(v[n], bool):
                 out.append("input %s is not true or false" % n)
@@ -37,7 +64,7 @@ class ConductWithinCertifierPolicy:
     @staticmethod
     def rerun(v, ctx):
         failed = []
-        if v["site_ref_c"] != v["site_ref_o"] or v["interval_c"] != v["interval_o"]:
+        if v["site_ref_c"] != v["site_ref_o"] or interval(v["interval_c"]) != interval(v["interval_o"]):
             failed.append("statements_not_about_same_site_and_interval")
         if v["ceiling"] > v["max_ceiling"]:
             failed.append("ceiling_above_policy_maximum")

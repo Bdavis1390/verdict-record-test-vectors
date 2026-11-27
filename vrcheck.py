@@ -208,6 +208,52 @@ def is_time(s):
     return True
 
 
+INSTANT_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?([Zz]|[+-]\d{2}:\d{2})",
+                        re.ASCII)
+
+
+class NotATime(ValueError):
+    pass
+
+
+def instant(s):
+    """-04 Section 2.1: two times are compared as the instants they name, never as text (Brandon Davis,
+    WS-IETF-VR-002). An upper time bound is read as an RFC 3339 date-time: any number of fraction digits, kept
+    exactly; an offset, or Z; -00:00 names a UTC time with no local offset (RFC 3339 Section 4.3). The date must exist
+    in the Gregorian calendar. A second of 60 is a leap second and is read only at 23:59:60 UTC: it is later than
+    every instant of second 59 of that minute and earlier than the next minute. Returns a key that orders instants;
+    raises NotATime for anything else, which the caller treats as a value that does not parse."""
+    import fractions
+    if not isinstance(s, str):
+        raise NotATime("not a string")
+    m = INSTANT_RE.fullmatch(s)
+    if not m:
+        raise NotATime("not an RFC 3339 date-time")
+    y, mo, d, h, mi, sec = (int(x) for x in m.groups()[:6])
+    frac, zone = m.group(7), m.group(8)
+    if h > 23 or mi > 59 or sec > 60:
+        raise NotATime("hour, minute or second out of range")
+    try:
+        day = datetime.date(y, mo, d)
+    except ValueError:
+        raise NotATime("no such day in the Gregorian calendar")
+    off = 0
+    if zone not in ("Z", "z"):
+        oh, om = int(zone[1:3]), int(zone[4:6])
+        if oh > 23 or om > 59:
+            raise NotATime("offset out of range")
+        off = (1 if zone[0] == "+" else -1) * (oh * 3600 + om * 60)
+    leap = 1 if sec == 60 else 0
+    whole = day.toordinal() * 86400 + h * 3600 + mi * 60 + (59 if leap else sec) - off
+    if leap and whole % 86400 != 86399:
+        raise NotATime("a second of 60 that is not 23:59:60 UTC")
+    return (whole, leap, fractions.Fraction(int(frac), 10 ** len(frac)) if frac else fractions.Fraction(0))
+
+
+def canonical_now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
 def is_entry(e):
     # -02 lines 266-269: exactly sha256 and format.
     return (isinstance(e, dict) and set(e) == {"sha256", "format"} and is_hex64(e["sha256"])
@@ -475,14 +521,19 @@ def check(record_bytes, ctx, depth=0):
     else:
         # (-02 READING I-2, a claim.ref missing from evidence as a FAIL of step 2, retired: -03 Section 2.3 refuses it
         # before any step.) -03 Section 4.3: step 2 examines every entry and names every one it cannot rely on.
-        not_relied = []
+        not_relied, failed = [], []
         for i, e in enumerate(ev):
             why = entry_problem(i, e, ctx, depth)
             if why is None:
                 relied.add(i)
+            elif isinstance(why, tuple):                             # -04 4.3: a fault of the record, not a gap
+                failed.append(why[1])
             else:
                 not_relied.append(why)
-        if not_relied:
+        if failed:
+            steps["2"] = "FAIL"; reasons["2"] = "; ".join(failed + not_relied)
+            rep["not_relied_on"] = failed + not_relied
+        elif not_relied:
             steps["2"] = "NOT RUN"; reasons["2"] = "; ".join(not_relied)
             rep["not_relied_on"] = not_relied
 
@@ -527,6 +578,10 @@ def entry_problem(i, e, ctx, depth):
             return "evidence[%d]: beyond the citation depth %d" % (i, pol["depth"])
         if ub is None:
             return "evidence[%d]: no upper time bound for the cited record" % i
+        try:
+            instant(ub)
+        except NotATime as x:                                        # -04 4.3: a value that does not parse FAILs
+            return ("FAIL", "evidence[%d]: its upper time bound does not parse as a time (%s)" % (i, x))
         sub = check(it["bytes"], dict(ctx, upper_time_bound=ub), depth + 1)
         if sub["state"] != "released":
             return "evidence[%d]: the cited record is %s" % (i, sub["state"])
@@ -539,8 +594,15 @@ def entry_problem(i, e, ctx, depth):
         if not met:
             return "evidence[%d]: the format's rules are not met (%s)" % (i, why)
         ub = fub if fub is not None else ub
-    if ub is not None and ub > ctx["upper_time_bound"]:              # D27, -02 lines 408-410
-        return "evidence[%d]: its upper time bound is later than the record's" % i
+    if ub is not None:
+        # D27, -02 lines 408-410. -04 Section 2.1: compared as the instants they name, never as text (Brandon Davis,
+        # WS-IETF-VR-002: an offset bound that is really earlier was held, and 2026-02-30 was released).
+        try:
+            later = instant(ub) > instant(ctx["upper_time_bound"])
+        except NotATime as x:                                        # -04 4.3: a value that does not parse FAILs
+            return ("FAIL", "evidence[%d]: its upper time bound does not parse as a time (%s)" % (i, x))
+        if later:
+            return "evidence[%d]: its upper time bound is later than the record's" % i
     return None
 
 
@@ -605,11 +667,23 @@ def summary_line(rep):
 def run(record_bytes, policy, upper_time_bound, items, held, anchors=None, container=None, container_presented=False):
     """One check, with the report Section 4.4 asks for (D36-D40)."""
     anchors = anchors or {}
+    set_by = "the presenter (a Receipt, a time-stamp token or the vector)"
+    if upper_time_bound is None:
+        # -04 Section 3: the checker sets the bound itself; by default it is the time it first held the record's bytes.
+        upper_time_bound, set_by = canonical_now(), "default: the time this checker first held the record's bytes"
     out = {"checker": "vrcheck.py, reference checker for " + DRAFT,
            "policy_sha256": sha256hex(canonical(policy)),            # D40, -02 lines 460-461: over canonical form
            "trust_anchors_sha256": {k: sha256hex(canonical(v)) for k, v in sorted(anchors.items())},  # D40
            "upper_time_bound": upper_time_bound,                     # D40, -02 line 459-460
+           "upper_time_bound_set_by": set_by,
            "held": held.sources}
+    try:
+        instant(upper_time_bound)
+    except NotATime as x:
+        # The checker's own input names no instant: no step can run, and the record is not at fault.
+        out.update(state="no verdict", steps=None, reasons={"upper_time_bound": "does not parse as a time: %s" % x})
+        out["summary"] = summary_line(out)
+        return out
     pol, why = read_policy(policy)
     if pol is None:                                                   # D42, -02 lines 472-474
         out.update(state="no verdict", steps=None, reasons={"policy": "invalid: " + why})

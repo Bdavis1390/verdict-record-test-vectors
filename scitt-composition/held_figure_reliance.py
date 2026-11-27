@@ -184,7 +184,11 @@ def bundle_verify(b, anchors):
                                  ec.ECDSA(utils.Prehashed(hashes.SHA256())))
     except InvalidSignature:
         raise ValueError("the signature does not hold over the logged digest")
-    return data_hash, p["integratedTime"]
+    it = p["integratedTime"]
+    if not (isinstance(it, int) and not isinstance(it, bool)):
+        # A time is compared as the instant it names, never as text (-04 Section 2.1): integratedTime is an integer.
+        raise ValueError("integratedTime is not an integer")
+    return data_hash, it
 
 
 class CosignBundle:
@@ -250,7 +254,8 @@ class FigureReliance:
         origin = None
         if isinstance(key_url, str) and key_url.startswith("https://"):
             origin = "https://" + key_url[len("https://"):].split("/", 1)[0]
-        seq = lst.get("sequence") if isinstance(lst.get("sequence"), int) else None
+        seq = lst.get("sequence")
+        seq = seq if isinstance(seq, int) and not isinstance(seq, bool) else None   # true/false is not a number
         out = []
         for r in v["relied"]:
             row = {"iss": r["iss"], "sub": r["sub"], "digest": r["digest"]}

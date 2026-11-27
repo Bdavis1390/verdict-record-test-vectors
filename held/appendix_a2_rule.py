@@ -5,6 +5,8 @@ Source: draft-wright-verdict-record-02, Appendix A.2, lines 1075-1087 of the pub
 The draft names the rule "for this example"; Appendix B asks where rule names are registered.
 """
 
+import re
+
 SOURCE = {"url": "https://www.ietf.org/archive/id/draft-wright-verdict-record-02.txt", "lines": "1075-1087"}
 
 
@@ -30,7 +32,14 @@ class HopContinuityAttenuation:
 
     @staticmethod
     def rerun(v, ctx):
-        ok = v["parent_hash"] == v["parent_digest"] and all(s in v["parent_scopes"] for s in v["child_scopes"])
+        # A digest is compared as the bytes it names, not as text (-04 Section 2.1); hex that does not parse is not equal.
+        def raw(h):
+            try:
+                return bytes.fromhex(h) if re.fullmatch(r"(?:[0-9A-Fa-f]{2})+", h) else None
+            except ValueError:
+                return None
+        ph, pd = raw(v["parent_hash"]), raw(v["parent_digest"])
+        ok = ph is not None and ph == pd and all(s in v["parent_scopes"] for s in v["child_scopes"])
         return "attenuated_and_linked" if ok else "not_attenuated_or_not_linked"
 
 
