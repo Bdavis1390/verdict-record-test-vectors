@@ -97,6 +97,15 @@ class CoseSignedStatement:
     NAME = F_COSE
 
     @staticmethod
+    def parses(b, ctx):
+        # -04 Section 4.3: an item that does not parse by its format's rules FAILs step 2; one that parses and does not verify leaves it NOT RUN. Parsing is: a COSE_Sign1 with its CWT claims and cnf key.
+        try:
+            cose_open(b)
+            return True
+        except Exception:  # noqa: BLE001
+            return False
+
+    @staticmethod
     def check_item(b, ctx):
         try:
             iss, sub, ref, _ = cose_verify(b)
@@ -112,6 +121,11 @@ class CosePayload:
     """The exact payload bytes of a Signed Statement the checker also holds and that verifies by CoseSignedStatement.
     Its upper time bound is that statement's, where the statement has one."""
     NAME = F_PAYLOAD
+
+    @staticmethod
+    def parses(b, ctx):
+        # -04 Section 4.3: an item that does not parse by its format's rules FAILs step 2; one that parses and does not verify leaves it NOT RUN. Any bytes can be a payload; it verifies only when a held statement carries them.
+        return True
 
     @staticmethod
     def check_item(b, ctx):
@@ -197,6 +211,15 @@ class CosignBundle:
     NAME = F_BUNDLE
 
     @staticmethod
+    def parses(b, ctx):
+        # -04 Section 4.3: an item that does not parse by its format's rules FAILs step 2; one that parses and does not verify leaves it NOT RUN. Parsing is: a JSON object with base64Signature, cert and rekorBundle.
+        try:
+            d = json.loads(b)
+        except ValueError:
+            return False
+        return isinstance(d, dict) and {"base64Signature", "cert", "rekorBundle"} <= set(d)
+
+    @staticmethod
     def check_item(b, ctx):
         try:
             _, it = bundle_verify(b, ctx.get("anchors", {}))
@@ -210,6 +233,14 @@ class DigestList:
     holds a cosign bundle, verifying by CosignBundle, whose logged digest is this item's SHA-256. Its upper time bound
     is the earliest integratedTime among such bundles."""
     NAME = F_LIST
+
+    @staticmethod
+    def parses(b, ctx):
+        # -04 Section 4.3: an item that does not parse by its format's rules FAILs step 2; one that parses and does not verify leaves it NOT RUN. Parsing is: a JSON object.
+        try:
+            return isinstance(json.loads(b), dict)
+        except ValueError:
+            return False
 
     @staticmethod
     def check_item(b, ctx):

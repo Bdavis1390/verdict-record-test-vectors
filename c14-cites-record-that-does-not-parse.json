@@ -1,0 +1,36 @@
+{
+  "name": "c14-cites-record-that-does-not-parse",
+  "section": "draft-wright-verdict-record-04 (working copy) Section 4.3",
+  "description": "The cited item is named as a verdict record and is refused by Section 2.1 (not JSON): it does not parse; step 2 FAILs; refused. A cited record refused at a step still parses and leaves step 2 NOT RUN (c10).",
+  "record_b64": "eyJhY3RfdGltZSI6IjIwMjYtMTEtMDFUMTA6MDA6MDAuMDAwMDAwWiIsImFjdG9yIjp7ImlkIjoicnVubmVyLTEiLCJtb2RlbCI6Im5vbmUiLCJtb2RlbF92ZXJzaW9uIjoiMCIsInR5cGUiOiJzeXN0ZW0ifSwiYm9keSI6eyJjbGFpbSI6eyJ0ZXh0IjoiVGhlIHZhbHVlIG4gaXMgYXQgbGVhc3QgdGhlIHZhbHVlIG0uIn0sIm0iOjUsIm4iOjd9LCJjaGVjayI6eyJpbnB1dHMiOnsibWluIjoibSIsInZhbHVlIjoibiJ9LCJyZXN1bHQiOiJwYXNzIiwicnVsZSI6InVybjpleGFtcGxlOnZlcmRpY3QtcmVjb3JkOnJ1bGU6YXQtbGVhc3QifSwiZXZpZGVuY2UiOlt7ImZvcm1hdCI6InZlcmRpY3QtcmVjb3JkLzEiLCJzaGEyNTYiOiIwZTg2ZWRmOGQxOGNhNzM5NmFlMzJiN2U0OTYxMTc4ODFlMTI2MTllZGUyNGVhZmQ2NmMyNjE2NTc0OGYwNjlkIn1dLCJrZXkiOiJrLTAwMDQiLCJraW5kIjoiY2hlY2stcnVuIiwidiI6InZlcmRpY3QtcmVjb3JkLzEiLCJ2ZXJzaW9uIjoxLCJ3cml0ZXIiOiJpc3N1ZXIuZXhhbXBsZSJ9",
+  "record_sha256": "20c4f98148e6a2d7b86e9991c16d1047d3d416c57ee1a19ed2435cb716996c7b",
+  "evidence_items": [
+    {
+      "b64": "Ynl0ZXMgY2l0ZWQgYXMgYSB2ZXJkaWN0IHJlY29yZCB0aGF0IGFyZSBub3Qgb25l",
+      "upper_time_bound": "2026-11-01T11:00:00.000000Z"
+    }
+  ],
+  "upper_time_bound": "2026-11-01T12:00:00.000000Z",
+  "policy": {
+    "judgement_kinds": [
+      "model-decision"
+    ],
+    "formats": [
+      "urn:example:verdict-record:format:opaque",
+      "urn:example:verdict-record:format:never-verifies",
+      "verdict-record/1"
+    ],
+    "citation_depth": 2
+  },
+  "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
+  "expected": {
+    "state": "refused",
+    "steps": {
+      "1": "PASS",
+      "2": "FAIL",
+      "3": "PASS"
+    },
+    "named": "FAIL at step 2"
+  },
+  "decided_by": "does not parse either."
+}

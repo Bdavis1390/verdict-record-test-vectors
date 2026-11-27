@@ -32,7 +32,7 @@ import os
 import re
 import sys
 
-DRAFT = "draft-wright-verdict-record-03"
+DRAFT = "draft-wright-verdict-record-04 (working copy)"
 MAX_DEPTH = 32                       # D03, -02 line 207
 INT_MAX = 2**53 - 1                  # D04, -02 lines 211-213
 TOP_MEMBERS = {"v", "kind", "key", "version", "supersedes", "writer", "actor",
@@ -150,9 +150,20 @@ def parse_strict_json(b, decimals=False):
     return obj
 
 
+def _non_ascii_name(o):
+    # -03/-04 Section 2.1: a member name that holds a character outside ASCII, at any depth, breaks this section.
+    if isinstance(o, dict):
+        return any(any(ord(ch) > 0x7F for ch in k) or _non_ascii_name(v) for k, v in o.items())
+    if isinstance(o, list):
+        return any(_non_ascii_name(x) for x in o)
+    return False
+
+
 def parse_record(b):
     obj = parse_strict_json(b)
     _check_numbers(obj)
+    if _non_ascii_name(obj):
+        raise ParseError("Section 2.1: a member name holds a character outside ASCII")
     if canonical(obj) != b:                             # D01, -02 lines 201-202
         raise ParseError("Section 2.1: not in canonical form (re-serialization differs)")
     return obj
@@ -248,6 +259,14 @@ def instant(s):
     if leap and whole % 86400 != 86399:
         raise NotATime("a second of 60 that is not 23:59:60 UTC")
     return (whole, leap, fractions.Fraction(int(frac), 10 ** len(frac)) if frac else fractions.Fraction(0))
+
+
+def checker_environment():
+    """-04 Section 4.4: the environment in which this checker obtained the state (Alex Konviser, Thomas Meister)."""
+    import platform
+    return {"checker_sha256": sha256hex(open(os.path.abspath(__file__), "rb").read()),
+            "python": platform.python_version(), "system": platform.system(), "machine": platform.machine(),
+            "network": "none: this checker opens no connection"}
 
 
 def canonical_now():
@@ -506,8 +525,10 @@ def check(record_bytes, ctx, depth=0):
         steps["1"] = "FAIL"; reasons["1"] = "check is missing or not an object"
     elif not check_ok:
         steps["1"] = "FAIL"; reasons["1"] = "check must name a rule and give a result"
-    elif set(c) - {"rule", "inputs", "result"}:                      # D13, -02 lines 271-273: exactly these members
+    elif set(c) - {"rule", "inputs", "result", "environment"}:       # D13; -04 Section 2.2 adds environment
         steps["1"] = "FAIL"; reasons["1"] = "check has a member not allowed"
+    elif "environment" in c and not isinstance(c["environment"], dict):  # -04 Section 4.3, step 1
+        steps["1"] = "FAIL"; reasons["1"] = "check.environment is not an object"
     elif c["rule"] == "judgement" and r.get("kind") not in pol["judgement_kinds"]:
         steps["1"] = "FAIL"; reasons["1"] = "judgement is not allowed for kind %r by the policy" % r.get("kind")
 
@@ -583,6 +604,10 @@ def entry_problem(i, e, ctx, depth):
         except NotATime as x:                                        # -04 4.3: a value that does not parse FAILs
             return ("FAIL", "evidence[%d]: its upper time bound does not parse as a time (%s)" % (i, x))
         sub = check(it["bytes"], dict(ctx, upper_time_bound=ub), depth + 1)
+        if sub["state"] == "refused" and sub.get("refused_by_section"):
+            # -04 Section 4.3: a cited record refused by Section 2.1, 2.2 or 2.3 does not parse: step 2 FAILs.
+            return ("FAIL", "evidence[%d]: the cited record does not parse as a verdict record (Section %s)"
+                    % (i, sub["refused_by_section"]))
         if sub["state"] != "released":
             return "evidence[%d]: the cited record is %s" % (i, sub["state"])
     else:
@@ -592,6 +617,12 @@ def entry_problem(i, e, ctx, depth):
             return "evidence[%d]: the checker holds no rules for this format" % i
         met, why, fub = fr.check_item(it["bytes"], ctx)
         if not met:
+            parses = getattr(fr, "parses", None)
+            if parses is not None and not parses(it["bytes"], ctx):
+                # -04 Section 4.3: bytes that are not an item of the format they are cited as are a fault of the
+                # record, not a gap in the checker's evidence: step 2 FAILs, naming the item.
+                return ("FAIL", "evidence[%d]: does not parse by the rules of its format (%s)" % (i, why))
+            # -04 Section 4.3: it parses and does not verify (or the format states no parse rule): NOT RUN.
             return "evidence[%d]: the format's rules are not met (%s)" % (i, why)
         ub = fub if fub is not None else ub
     if ub is not None:
@@ -676,6 +707,7 @@ def run(record_bytes, policy, upper_time_bound, items, held, anchors=None, conta
            "trust_anchors_sha256": {k: sha256hex(canonical(v)) for k, v in sorted(anchors.items())},  # D40
            "upper_time_bound": upper_time_bound,                     # D40, -02 line 459-460
            "upper_time_bound_set_by": set_by,
+           "environment": checker_environment(),                     # -04 Section 4.4
            "held": held.sources}
     try:
         instant(upper_time_bound)
@@ -693,6 +725,12 @@ def run(record_bytes, policy, upper_time_bound, items, held, anchors=None, conta
     ctx = {"policy": pol, "upper_time_bound": upper_time_bound, "items": items, "held": held, "anchors": anchors}
     rep = check(record_bytes, ctx)
     out.update(rep)
+    try:
+        c = json.loads(record_bytes).get("check")
+        if isinstance(c, dict) and isinstance(c.get("environment"), dict):
+            out["record_check_environment"] = c["environment"]    # -04 Section 4.4: repeated where the record has it
+    except (ValueError, AttributeError):
+        pass
     if ctx.get("rule_detail"):
         out["rule_detail"] = ctx["rule_detail"]
     if not pol["evidence_only"]:

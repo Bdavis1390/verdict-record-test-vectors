@@ -21,6 +21,11 @@ class CoseSign1Bytes:
     NAME = "urn:example:sencor:format:cose-sign1-structure:v1"
 
     @staticmethod
+    def parses(b, ctx):
+        # -04 Section 4.3: an item that does not parse by its format's rules FAILs step 2; one that parses and does not verify leaves it NOT RUN. This format's rules are structure only.
+        return CoseSign1Bytes.check_item(b, ctx)[0]
+
+    @staticmethod
     def check_item(b, ctx):
         try:
             t = cbor.loads(b)
@@ -37,6 +42,11 @@ class CoseSign1Bytes:
 
 class PriaReferenceFixture:
     NAME = "urn:example:lemonnier:pria-reference-fixture:v1"
+
+    @staticmethod
+    def parses(b, ctx):
+        # -04 Section 4.3: an item that does not parse by its format's rules FAILs step 2; one that parses and does not verify leaves it NOT RUN. This format's rules are structure only.
+        return PriaReferenceFixture.check_item(b, ctx)[0]
 
     @staticmethod
     def check_item(b, ctx):

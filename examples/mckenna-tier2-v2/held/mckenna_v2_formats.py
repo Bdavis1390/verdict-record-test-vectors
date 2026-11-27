@@ -10,6 +10,15 @@ SOURCE = {"url": "https://www.ietf.org/archive/id/draft-mckenna-webbotauth-colle
 KSR = re.compile(r"^ksr:[0-9a-f]{32,}$")
 
 
+def _parses(b, required):
+    # -04 Section 4.3: an item that does not parse by its format's rules FAILs step 2; one that parses and does not verify leaves it NOT RUN. Parsing is: a JSON object with the format's required members.
+    try:
+        d = json.loads(b)
+    except ValueError:
+        return False
+    return isinstance(d, dict) and all(m in d for m in required)
+
+
 def _common(b, required):
     try:
         d = json.loads(b)
@@ -33,21 +42,27 @@ class ConductStatement:
     NAME = "urn:example:mckenna:conduct-statement:v2"
     check_item = staticmethod(lambda b, ctx: _common(b, ["site_ref", "interval", "ceiling_rpm", "peak_rpm",
         "max_concurrency", "robots_followed", "overload_events", "unslowable_requests", "salt"]))
+    parses = staticmethod(lambda b, ctx: _parses(b, ["site_ref", "interval", "ceiling_rpm", "peak_rpm",
+        "max_concurrency", "robots_followed", "overload_events", "unslowable_requests", "salt"]))
 
 
 class SiteCorroboration:
     NAME = "urn:example:mckenna:site-corroboration:v2"
     check_item = staticmethod(lambda b, ctx: _common(b, ["site_ref", "interval", "observed_peak_rpm", "salt"]))
+    parses = staticmethod(lambda b, ctx: _parses(b, ["site_ref", "interval", "observed_peak_rpm", "salt"]))
 
 
 class IntermediaryWitness:
     NAME = "urn:example:mckenna:intermediary-witness:v2"
     check_item = staticmethod(lambda b, ctx: _common(b, ["site_ref", "interval", "observed_peak_rpm", "sees", "salt"]))
+    parses = staticmethod(lambda b, ctx: _parses(b, ["site_ref", "interval", "observed_peak_rpm", "sees", "salt"]))
 
 
 class CertifierPolicy:
     NAME = "urn:example:mckenna:certifier-policy:v2"
     check_item = staticmethod(lambda b, ctx: _common(b, ["max_ceiling_rpm", "require_robots_followed",
+        "corroboration_tolerance_pct", "reaction_time_s", "salt"]))
+    parses = staticmethod(lambda b, ctx: _parses(b, ["max_ceiling_rpm", "require_robots_followed",
         "corroboration_tolerance_pct", "reaction_time_s", "salt"]))
 
 

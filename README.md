@@ -165,6 +165,34 @@ case's positive inputs with each dimension's answer replaced: the held rule give
   Laurent Lemonnier's `verdict.py` in `dps-scitt-decision-layer` (`interop/verdict-record`), was written from the -02
   text alone. No code of it was read in writing this checker.
 
+## Changes for draft-wright-verdict-record-04 (working copy, not posted)
+
+The checker and these vectors follow the -04 working copy. -04 is not posted; posting it is Darren Wright's act.
+
+- **Times are compared as the instants they name, never as text** (-04 Section 4.3). Brandon Davis (WorldShepherd R&D)
+  sent fifteen time probes, WS-IETF-VR-002. Run unchanged at a867a23, the checker held an offset bound that is really
+  earlier, released one that is really later, released an invalid date, and crashed on a missing record bound. It now
+  reads each upper time bound as an RFC 3339 instant. A bound that names no instant FAILs step 2. With no record bound,
+  the checker uses its own default, the time it first held the bytes, and the report says so
+  (`upper_time_bound_set_by`). On his files, unchanged: WS-IETF-VR-001 agrees on 10 of 10, before and after.
+  WS-IETF-VR-002 agrees with his proposed reading on 12 of 15 (8 before). The three that differ are decided by -04:
+  t09 and t15 FAIL, where he proposes NOT RUN (Section 4.3: a bound that names no instant does not parse), and t10
+  PASSes, where he proposes NOT RUN (Section 3: the checker always has a bound). Vectors c15-c22 restate his forms.
+- **A held item that does not parse FAILs step 2** (-04 Section 4.3). Each held format now states what parsing is
+  (`parses`); a signature, seal, anchor or privacy rule that does not hold is "does not verify" and leaves step 2
+  NOT RUN. A cited verdict record refused by Section 2.1, 2.2 or 2.3 does not parse. **No published vector changes
+  its answer**: every item of the 91 vectors, the proposals and the worked examples parses. c13 and c14 show the rule.
+- **Member names outside ASCII are refused** (Section 2.1, already in -03). The checker did not implement this rule;
+  a19 and a20, written because Alex Konviser asked for non-BMP names, found it.
+- **check.environment** (-04 Sections 2.2, 4.3 and 4.4), asked for by Alex Konviser and Thomas Meister: an optional
+  object stating where and how a result was obtained. No step reads it; step 1 FAILs if it is not an object (g47,
+  g48). The report states the checker's own environment and repeats the record's.
+- The same rule for the rest of the class: the McKenna example takes fractions as numbers and compares intervals as
+  instants; the Appendix A.2 rule compares digests as bytes; the composition rule needs an integer integratedTime;
+  the writer compares results as JSON values.
+- One historical file is kept unchanged: `blind-checker.py`, the -01 checker, compares bounds as fixed-width
+  strings (its reading R11). It is the record of that run, not a checker of -04.
+
 ## Open points
 
 ### From -01, and where -02 leaves them

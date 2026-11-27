@@ -65,6 +65,11 @@ class TestFormat:
     def __init__(self, name, met, note):
         self.NAME, self._met, self._note = name, met, note
 
+    @staticmethod
+    def parses(b, ctx):
+        # -04 Section 4.3: an item that does not parse by its format's rules FAILs step 2; one that parses and does not verify leaves it NOT RUN. Every byte string is an item of a test-only format, so no item fails to parse.
+        return True
+
     def check_item(self, b, ctx):
         return (self._met, None if self._met else self._note, None)
 
