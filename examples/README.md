@@ -9,6 +9,7 @@ another party's checker exists, the example runs it too and reports agreement an
 | `pria-v2/` | Laurent Lemonnier | his signed statement at ts.isoluce.net and his fixture at `45fe4b1e2` | his replay, `adapters/pria_reference.py` | 3 of 3 agree, no disagreement |
 | `mckenna-tier2-v2/` | Sarah McKenna | built conduct data; her -03 text decides each case | none exists | 20 of 20 as expected; 20 of 20 deciding sentences in her -03 |
 | `../scitt-composition/` | Justin Dobson, Ziya Yetiş | Justin's registered vectors and Ziya's signed digest list | Justin's `verify_vector.py` (receipts and publisher check) | see that directory |
+| `scitt-profile/` | Jon Geater (request) | the four scitt-composition records as SCITT Signed Statements, registered through SCRAPI on scittles; sebbi.pro's MMR Receipts | scitt-cose 0.5.0 (Action State Group); forestrie merklelog 0.7.1 | 4 of 4 pass; sebbi.pro Receipts refused by scitt-cose for vds 3 |
 
 Owed and not yet here:
 
