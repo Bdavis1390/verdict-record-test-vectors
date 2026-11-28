@@ -122,8 +122,8 @@ rule 9007199254740993 and 9007199254740992 are one value; under `at-least` they 
 
 `urn:example:verdict-record:rule:at-least-from-bytes`: exactly the input `item`, bound with no pointer, so the input
 is the item's digest (64 lowercase hex digits), otherwise a FAIL of step 3. The rule reads the held bytes with that
-digest itself, parses them as JSON, and reads the members `n` and `m` as the exact integers written. The result is
-`"pass"` when n >= m, `"fail"` when n < m, and `"not-comparable"` when the bytes are not a JSON object with
+digest itself and parses them as JSON. It reads the members `n` and `m` as the exact integers written. The result
+is `"pass"` when n >= m and `"fail"` when n < m. It is `"not-comparable"` when the bytes are not a JSON object with
 integer members n and m. The checker's own reading of numbers takes no part.
 
 A rule name that binds a released implementation (-04 Section 1.3, g52, g53):
@@ -240,7 +240,7 @@ Added on 28 Nov 2026 (`gen05.py`). Each new vector fails `run_all.py --draft` un
   sentence, which does not decide it. An outside blind run on -03 at a867a23 found the difference. New vector c23
   marks the boundary: lowercase hex of the wrong length breaks Section 2.2 inside evidence, and step 2 FAILs.
 - **How a rule reads a number** (-04 Section 4.3). g49 and g50 hold the same item and differ only in their rule's
-  stated reading, so a checker that ignores the reading refuses one of them. g51's rule reads the held bytes itself.
+  stated reading. So a checker that ignores the reading refuses one of them. g51's rule reads the held bytes itself.
 - **A rule name that binds a released implementation** (-04 Section 1.3). g52 is released and its report names the
   implementation as what ran. g53 names another build, and the checker holds none under that name: held.
 - **No pointer without its target** (`check_pointers.py`, run by `run_all.py`). It found three files that -03 or this
