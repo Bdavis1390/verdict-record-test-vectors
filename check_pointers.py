@@ -202,8 +202,11 @@ def draft_problems(xml_path, root=HERE, at="HEAD"):
     vnames = {os.path.basename(f).split("-")[0]: f for f in tree if re.match(r"(proposals/)?[a-hp]\d\d-", f)}
     for v in sorted(set(re.findall(r"\b([a-h]\d\d|p\d\d)\b", text))):
         rows.append(("vector", v, v in vnames, vnames.get(v, "no vector file of that name at %s" % at)))
+    # A path inside a URL of another repository or host is that repository's, not a pointer into this one
+    # (finding ee7b617b): such URLs are taken out of the text before the path scan; URLs into this repository stay.
+    own_text = re.sub(r"https?://[^\s<>\"')\]]+", lambda m: m.group(0) if m.group(0).startswith(REPO_URL) else " ", text)
     for p in sorted(set(re.findall(r"\b((?:examples|held|proposals|interop|scitt-composition|drafts|handoff-record-replay)"
-                                   r"/[\w./-]*[\w-])", text))):
+                                   r"/[\w./-]*[\w-])", own_text))):
         if p in DRAFT_ELSEWHERE:
             rows.append(("path", p, None, DRAFT_ELSEWHERE[p]))
             continue
