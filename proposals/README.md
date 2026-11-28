@@ -41,7 +41,10 @@ policy lists but the checker holds no rules for is not relied on. Konrad Gruszka
 
     python3 proposals/gen.py      # regenerates the cases
     python3 proposals/run.py      # runs the reference checker and compares with expected_under_03
-    python3 proposals/run.py --draft draft-wright-verdict-record-03.xml   # also checks each decided_by sentence
+    python3 proposals/run.py --draft drafts/draft-wright-verdict-record-03.xml   # also checks each decided_by sentence
+
+`python3 drafts/fetch_03.py` writes the -03 XML first. `proposals/run.py` writes `results-reference-checker.json` on every run. The p08 case needs its evidence fetched first
+(its `evidence_fetch` list); a run without it reports p08 as NOT RUN and writes that.
 
 `results-reference-checker.json` holds the reference checker's results: it agrees with `expected_under_03` on all
 eight cases. The reference checker was written on the author's side. A disagreement between checkers is the most

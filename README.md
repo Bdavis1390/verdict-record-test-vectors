@@ -1,7 +1,13 @@
 # Test vectors and a reference checker for draft-wright-verdict-record-03
 
 These vectors test the parsing rules (Sections 2.1–2.3) and the check (Section 4) of
-draft-wright-verdict-record-03. The reference checker, `vrcheck.py`, implements -03. Each duty -02 gave a checker
+draft-wright-verdict-record-03. The reference checker, `vrcheck.py`, implements -03.
+
+**Fixed points.** The vectors as they stood when -03 was posted are at the tag `draft-wright-verdict-record-03`
+(commit a867a23); `python3 drafts/fetch_03.py` writes the -03 XML as posted, `drafts/draft-wright-verdict-record-03.xml`,
+and checks its SHA-256. Main follows the -04 working
+copy, which is not posted ("Changes for draft-wright-verdict-record-04", below).
+ Each duty -02 gave a checker
 carries an id and the line of the published -02 text it comes from, and `DUTIES.md` lists every duty with the vectors
 that show it; what -03 changed is marked "-03" at the line of `vrcheck.py` that implements it.
 
@@ -105,14 +111,45 @@ step 3), never a default.
 when they are equal as JSON values as -03 Section 4.3 defines it (numbers by mathematical value, so 1.0 equals 1;
 arrays in order; objects by member name), else `"different"`. It lets g02 bind an input to an item's digest.
 
+How each rule reads a number (-04 Section 4.3: "A rule specification MUST state how the rule reads a number in an
+input"). `at-least` reads each input as the exact integer written, of any size. `equals` compares numbers by
+mathematical value, as above. Two rules were added for -04 to show the difference (g49-g51):
+
+`urn:example:verdict-record:rule:at-least-binary64`: exactly the inputs `value` and `min`, each a JSON number,
+otherwise a FAIL of step 3. It reads each as the nearest IEEE 754 binary64 value, rounding to even, as many JSON
+parsers do (RFC 8259 Section 6). The result is `"pass"` when value >= min so read, else `"fail"`. Under this
+rule 9007199254740993 and 9007199254740992 are one value; under `at-least` they are not.
+
+`urn:example:verdict-record:rule:at-least-from-bytes`: exactly the input `item`, bound with no pointer, so the input
+is the item's digest (64 lowercase hex digits), otherwise a FAIL of step 3. The rule reads the held bytes with that
+digest itself, parses them as JSON, and reads the members `n` and `m` as the exact integers written. The result is
+`"pass"` when n >= m, `"fail"` when n < m, and `"not-comparable"` when the bytes are not a JSON object with
+integer members n and m. The checker's own reading of numbers takes no part.
+
+A rule name that binds a released implementation (-04 Section 1.3, g52, g53):
+`urn:example:verdict-record:rule:at-least;impl=1.0.0;sha256=<digest>` is `at-least`, run by release 1.0.0, whose
+whole source is `held/impl/at_least-1.0.0.py`; the digest is that file's SHA-256. `held/impl_at_least.py` computes the
+digest from the bytes it holds and holds the rule under that one name only. Every report names what ran
+(`rule_ran`): `specification` (code written from the rule's specification above) or `implementation`.
+
 ## Running
 
     python3 run_all.py                  # every vector; exit 0 when all agree and every report meets D39 and D40
-    python3 run_all.py --draft draft-wright-verdict-record-03.xml   # also: every decided_by sentence is in the draft
+    python3 run_all.py --draft <draft xml>      # also: every decided_by sentence is in the draft, and every pointer
+                                                # the draft makes into this repository resolves (check_pointers.py)
+    python3 check_pointers.py                   # every file a README or a script here names exists (run_all runs it)
     python3 vrcheck.py g01-*.json       # one vector's report
     python3 gen.py; python3 gen02.py; python3 gen03.py    # regenerate (gen03 adds -03 vectors and expected.named)
+    python3 gen04.py; python3 gen05.py                    # the -04 vectors; gen05 also corrects c03
     python3 proposals/run.py            # the proposal cases (proposals/README.md)
     python3 blind-checker.py . .        # the -01 blind checker, a01-f01 only
+
+With the -03 XML as posted (`drafts/draft-wright-verdict-record-03.xml`, written by `drafts/fetch_03.py`), check the vectors of -03 at their tag; see
+`drafts/README.md`. On main, that file reports as NOT IN DRAFT each sentence that -04 adds.
+
+The generators do not rebuild the tree from nothing, as of 28 Nov 2026: `gen03.py` post-processes every vector file
+and stops on a19, which `gen04.py` added later. The committed vector files are the record; each generator states
+what it wrote.
 
 The one chain interop case (below):
 
@@ -192,6 +229,26 @@ The checker and these vectors follow the -04 working copy. -04 is not posted; po
   the writer compares results as JSON values.
 - One historical file is kept unchanged: `blind-checker.py`, the -01 checker, compares bounds as fixed-width
   strings (its reading R11). It is the record of that run, not a checker of -04.
+
+Added on 28 Nov 2026 (`gen05.py`). Each new vector fails `run_all.py --draft` until the draft carries its sentence.
+
+- **c03 changes its answer.** An evidence entry whose sha256 is upper-case hex is refused before any step, named by
+  Section 2.1. Section 2.1 of -03 already says so: "A rule of form that this section states and Section 2.2 applies
+  to a member, such as the form of a time or of hex, is a rule of this section" (quoted from -03). Only a breach
+  of Section 2.2 is carried to the steps. The vector expected FAIL at step 2, and so did the reference checker,
+  which applied the hex rule to supersedes and claim.ref only (g45, g46). c03's decided_by was the citation_depth
+  sentence, which does not decide it. An outside blind run on -03 at a867a23 found the difference. New vector c23
+  marks the boundary: lowercase hex of the wrong length breaks Section 2.2 inside evidence, and step 2 FAILs.
+- **How a rule reads a number** (-04 Section 4.3). g49 and g50 hold the same item and differ only in their rule's
+  stated reading, so a checker that ignores the reading refuses one of them. g51's rule reads the held bytes itself.
+- **A rule name that binds a released implementation** (-04 Section 1.3). g52 is released and its report names the
+  implementation as what ran. g53 names another build, and the checker holds none under that name: held.
+- **No pointer without its target** (`check_pointers.py`, run by `run_all.py`). It found three files that -03 or this
+  repository named, in six places, and that the repository never held. They are now here: `related-work.md` (named by -03 Section 8), the -03 XML
+  (named by Running, `run_all.py` and `proposals/`; written by `drafts/fetch_03.py` from the IETF archive, checked
+  by SHA-256), and `tools/appendix_gen.py` (named by `gen.py`).
+- **The Receipts of the four statements with kid**, registered at sebbi.pro on 28 Nov 2026, with the commands that
+  checked them and their raw output: `examples/scitt-profile/sebbi-2026-11-28/`.
 
 ## Open points
 

@@ -3,14 +3,22 @@ compares each with its expected answer. Also checks, over every report, the repo
 D39 (lines 453-457: no word that speaks for the whole record; a summary line naming the state and every step) and
 D40 (lines 459-463: the upper time bound and the policy's digest over its canonical form are stated).
 
-Usage: python3 run_all.py [--draft draft-wright-verdict-record-03.xml]
+Usage: python3 run_all.py [--draft <draft xml>]        (the -03 XML as posted: drafts/draft-wright-verdict-record-03.xml)
        exit 0 when every vector agrees and every report meets D39 and D40. From -03 on, each vector also states the
        step or section the check names (expected.named, -03 Sections 2.1 and 4.1) and, where a policy carries members
        -03 does not define, which the report names as not used (expected.policy_members_not_used). With --draft, a
        vector's decided_by sentence must occur in the draft's text (tags removed, white space collapsed), so that an
        expected answer cannot rest on a sentence the draft does not carry.
 A disagreement is printed as DIFFERS and is a finding, not something to fix by editing the expected answer.
+
+From the -04 working copy on (28 Nov 2026): where a vector states expected.rule_ran, the report must name that as
+what ran (-04 Section 1.3: the specification or a released implementation). Every report must state the checker's
+own environment, and repeat check.environment where the record has one (-04 Section 4.4). And no pointer without its
+target (check_pointers.py): every file a README or a script in this repository names must exist, and with --draft,
+every pointer the draft makes into this repository must resolve. A vector, a file or a pointer that fails any of
+these makes the run exit 1.
 """
+import base64
 import glob
 import html
 import json
@@ -21,6 +29,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import vrcheck  # noqa: E402
+import check_pointers  # noqa: E402
 
 WORD = re.compile(r"\b(%s)\b" % "|".join(vrcheck.FORBIDDEN_WORDS), re.I)
 
@@ -48,6 +57,16 @@ def report_problems(v, got):
     bad = [w for w in spoken if WORD.search(str(w))]
     if bad:
         out.append("D39: %s" % bad)
+    # -04 Section 4.4: the report states the environment in which the checker obtained the state, and repeats
+    # check.environment where the record has that member.
+    if not isinstance(got.get("environment"), dict):
+        out.append("4.4: the checker's environment is not stated")
+    try:
+        c = json.loads(base64.b64decode(v["record_b64"])).get("check")
+    except (ValueError, AttributeError):
+        c = None
+    if isinstance(c, dict) and isinstance(c.get("environment"), dict) and got.get("record_check_environment") != c["environment"]:
+        out.append("4.4: the record's check.environment is not repeated")
     return out
 
 
@@ -91,6 +110,8 @@ def main():
             same = same and got_named(got) == e["named"]
         if "policy_members_not_used" in e:
             same = same and got.get("policy_members_not_used") == e["policy_members_not_used"]
+        if "rule_ran" in e:                                   # -04 Section 1.3: which of the two it ran
+            same = same and (got.get("rule_ran") or {}).get("ran") == e["rule_ran"]
         if draft is not None and v.get("decided_by"):
             if v["decided_by"] in draft:
                 decided += 1
@@ -105,7 +126,21 @@ def main():
     print("vectors run %d, agreeing %d" % (len(paths), agree))
     if draft is not None:
         print("decided_by sentences found in the draft %d, not found %d" % (decided, undecided))
-    return 0 if agree == len(paths) else 1
+    absent, stale, counted = check_pointers.repo_problems(HERE)
+    for rel, t, line in absent:
+        print("POINTER ABSENT %s names %s" % (rel, t))
+    for k in stale:
+        print("POINTER DECLARATION STALE %s %s" % k)
+    print("files named by READMEs and scripts: %d, absent %d, stale declarations %d" % (counted, len(absent), len(stale)))
+    dabsent = []
+    if draft is not None:
+        rows, dabsent = check_pointers.draft_problems(sys.argv[sys.argv.index("--draft") + 1], HERE)
+        for kind, ptr, ok, note in rows:
+            if ok is False:
+                print("DRAFT POINTER ABSENT %s %s (%s)" % (kind, ptr, note))
+        print("pointers the draft makes into this repository: %d, present %d, absent %d; other repositories' commits %d"
+              % (len(rows), sum(r[2] is True for r in rows), len(dabsent), sum(r[2] is None for r in rows)))
+    return 0 if agree == len(paths) and not absent and not stale and not dabsent else 1
 
 
 if __name__ == "__main__":

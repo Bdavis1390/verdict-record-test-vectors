@@ -1,6 +1,6 @@
 """Runs the proposal cases through the reference checker and compares each with expected_under_03.
 
-Run from the repository root:  python3 proposals/run.py [--draft draft-wright-verdict-record-03.xml]
+Run from the repository root:  python3 proposals/run.py [--draft <draft xml>]  (-03 as posted: drafts/draft-wright-verdict-record-03.xml)
 A disagreement is printed as DIFFERS and is itself a finding, not something to fix by editing the expected value.
 With --draft, each case's expected_under_03.decided_by sentence must occur in the draft's text, as in run_all.py.
 (Until 26 Nov 2026 this compared with expected_under_02, which each case still carries as history.)
