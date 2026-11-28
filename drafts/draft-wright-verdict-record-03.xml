@@ -370,3 +370,292 @@
             <date month="December" year="2017"/>
             <abstract>
               <t>JavaScript Object Notation (JSON) is a lightweight, text-based, language-independent data interchange format. It was derived from the ECMAScript Programming Language Standard. JSON defines a small set of formatting rules for the portable representation of structured data.</t>
+              <t>This document removes inconsistencies with other specifications of JSON, repairs specification errors, and offers experience-based interoperability guidance.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="STD" value="90"/>
+          <seriesInfo name="RFC" value="8259"/>
+          <seriesInfo name="DOI" value="10.17487/RFC8259"/>
+        </reference>
+        <reference anchor="FIPS180-4" target="https://doi.org/10.6028/NIST.FIPS.180-4">
+          <front>
+            <title>Secure Hash Standard (SHS)</title>
+            <author>
+              <organization>National Institute of Standards and Technology</organization>
+            </author>
+            <date year="2015" month="August"/>
+          </front>
+          <seriesInfo name="FIPS PUB" value="180-4"/>
+          <seriesInfo name="DOI" value="10.6028/NIST.FIPS.180-4"/>
+        </reference>
+      <reference anchor="RFC8785" target="https://www.rfc-editor.org/info/rfc8785" xml:base="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8785.xml">
+          <front>
+            <title>JSON Canonicalization Scheme (JCS)</title>
+            <author fullname="A. Rundgren" initials="A." surname="Rundgren"/>
+            <author fullname="B. Jordan" initials="B." surname="Jordan"/>
+            <author fullname="S. Erdtman" initials="S." surname="Erdtman"/>
+            <date month="June" year="2020"/>
+            <abstract>
+              <t>Cryptographic operations like hashing and signing need the data to be expressed in an invariant format so that the operations are reliably repeatable. One way to address this is to create a canonical representation of the data. Canonicalization also permits data to be exchanged in its original form on the "wire" while cryptographic operations performed on the canonicalized counterpart of the data in the producer and consumer endpoints generate consistent results.</t>
+              <t>This document describes the JSON Canonicalization Scheme (JCS). This specification defines how to create a canonical representation of JSON data by building on the strict serialization methods for JSON primitives defined by ECMAScript, constraining JSON data to the Internet JSON (I-JSON) subset, and by using deterministic property sorting.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="RFC" value="8785"/>
+          <seriesInfo name="DOI" value="10.17487/RFC8785"/>
+        </reference>
+      </references>
+      <references anchor="sec-informative-references">
+        <name>Informative References</name>
+        <reference anchor="FIPS204" target="https://doi.org/10.6028/NIST.FIPS.204"><front><title>Module-Lattice-Based Digital Signature Standard</title><author><organization>National Institute of Standards and Technology</organization></author><date month="August" year="2024"/></front><seriesInfo name="FIPS PUB" value="204"/><seriesInfo name="DOI" value="10.6028/NIST.FIPS.204"/></reference>
+        <reference anchor="RFC6920" target="https://www.rfc-editor.org/info/rfc6920">
+  <front>
+    <title>Naming Things with Hashes</title>
+    <author fullname="S. Farrell" initials="S." surname="Farrell"/>
+    <author fullname="D. Kutscher" initials="D." surname="Kutscher"/>
+    <author fullname="C. Dannewitz" initials="C." surname="Dannewitz"/>
+    <author fullname="B. Ohlman" initials="B." surname="Ohlman"/>
+    <author fullname="A. Keranen" initials="A." surname="Keranen"/>
+    <author fullname="P. Hallam-Baker" initials="P." surname="Hallam-Baker"/>
+    <date month="April" year="2013"/>
+    <abstract>
+      <t>This document defines a set of ways to identify a thing (a digital object in this case) using the output from a hash function. It specifies a new URI scheme for this purpose, a way to map these to HTTP URLs, and binary and human-speakable formats for these names. The various formats are designed to support, but not require, a strong link to the referenced object, such that the referenced object may be authenticated to the same degree as the reference to it. The reason for this work is to standardise current uses of hash outputs in URLs and to support new information-centric applications and other uses of hash outputs in protocols.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="RFC" value="6920"/>
+  <seriesInfo name="DOI" value="10.17487/RFC6920"/>
+</reference>
+        <reference anchor="RFC9942" target="https://www.rfc-editor.org/info/rfc9942">
+  <front>
+    <title>CBOR Object Signing and Encryption (COSE) Receipts</title>
+    <author fullname="O. Steele" initials="O." surname="Steele"/>
+    <author fullname="H. Birkholz" initials="H." surname="Birkholz"/>
+    <author fullname="A. Delignat-Lavaud" initials="A." surname="Delignat-Lavaud"/>
+    <author fullname="C. Fournet" initials="C." surname="Fournet"/>
+    <date month="June" year="2026"/>
+    <abstract>
+      <t>CBOR Object Signing and Encryption (COSE) Receipts prove properties of a Verifiable Data Structure (VDS) to a verifier. VDSs and associated Proof Types enable security properties, such as minimal disclosure, transparency, and non-equivocation. Transparency helps maintain trust over time and has been applied to certificates, end-to-end encrypted messaging systems, and supply chain security. This specification enables concise transparency-oriented systems by building on Concise Binary Object Representation (CBOR) and COSE. The extensibility of the approach is demonstrated by providing CBOR encodings for Merkle inclusion and consistency proofs.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="RFC" value="9942"/>
+  <seriesInfo name="DOI" value="10.17487/RFC9942"/>
+</reference>
+        <reference anchor="I-D.sirkkavaara-vaara-receipt" target="https://datatracker.ietf.org/doc/html/draft-sirkkavaara-vaara-receipt-15">
+  <front>
+    <title>The Vaara Receipt: A Recomputable Receipt Format for Decisions About Autonomous Actions</title>
+    <author fullname="Henri Sirkkavaara" initials="H." surname="Sirkkavaara">
+      <organization>Vaara</organization>
+    </author>
+    <date day="1" month="November" year="2026"/>
+    <abstract>
+      <t>This document specifies vaara.receipt/v1, a signed and independently recomputable record that binds a decision about an autonomous action to the evidence the decision was made on, and optionally to one or more external timestamp anchors. The format is canonicalized with the JSON Canonicalization Scheme (JCS) so that a third party can recompute its digests, and, for a receipt signed with a public-key algorithm, verify its signature, without access to the issuer. A decision and the execution receipt that answers it form one recomputable pair through the envelope's back link. The receipt's trust is root-agnostic: the same record is verifiable with or without a hardware trusted execution environment and is re- expressible as an IETF RATS Entity Attestation Result. Downstream specifications (a payment rail, a compliance regime, a framework integration) define profiles that pin to a version of this document and add only their own evidence schema; they do not redefine the envelope. The format described here is deployed, and its receipts are independently recomputable from public conformance vectors that ship with standalone checkers importing no issuer code. The minimal profile is the engine decision: one receipt per decision an engine records on its own audit trail, bound to the trail record it decided, with no external rail.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="Internet-Draft" value="draft-sirkkavaara-vaara-receipt-15"/>
+</reference>
+        <reference anchor="I-D.laxsharma-pact" target="https://datatracker.ietf.org/doc/html/draft-laxsharma-pact-03">
+  <front>
+    <title>PACT: Co-Signed Task Contracts, Delivery and Verdict Records, and Outcome Records for Autonomous Agents</title>
+    <author fullname="Laxmikant Sharma" initials="L." surname="Sharma">
+      <organization>Independent</organization>
+    </author>
+    <date day="28" month="October" year="2026"/>
+    <abstract>
+      <t>Autonomous agents can already prove who they are, show whose authority they act under, find and call one another, and pay. What no existing specification lets them do is agree on a task in a form a third party can check, deliver against it, have the delivery judged by someone other than the performer, and carry away a record of the outcome that a stranger can verify. This document specifies PACT, a set of signed JSON records that closes that gap. PACT defines four things: a co-signed task contract whose digest covers its signature set; a Verdict record bound by digest to the Delivery it judges; a Facilitator-signed event trace and Outcome Record for every contract, recorded once, in one order, by a party other than the performer; and a Merkle commitment from a parent's Outcome Record to its subcontracts' Outcome Records. Settlement terms are carried by reference to a profile defined outside this document. This document specifies no escrow, custody or release of value, and takes no position on the legal effect of any record it defines.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="Internet-Draft" value="draft-laxsharma-pact-03"/>
+</reference>
+        <reference anchor="I-D.oga-audit-witness-answer" target="https://datatracker.ietf.org/doc/html/draft-oga-audit-witness-answer-00">
+  <front>
+    <title>Witness Answers: Signed Recomputation of a Published Record, Filed Beside It</title>
+    <author fullname="Toshikatsu Oga" initials="T." surname="Oga">
+      <organization>The HORIZONs Co., Ltd.</organization>
+    </author>
+    <date day="16" month="November" year="2026"/>
+    <abstract>
+      <t>This document defines a witness answer: a signed statement by a party other than the operator that it recomputed a published record from public endpoints, naming the digests it obtained, the steps it recomputed, and the limits of what it checked. It defines how the answer is filed beside the record it witnesses and anchored in time. An informative section describes version 0.1 of the answer, which adds a kind for records published by others. A verified answer does not show that the content of the record is right.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="Internet-Draft" value="draft-oga-audit-witness-answer-00"/>
+</reference>
+        <reference anchor="I-D.stafordtituss-agentic-mandate-evidence" target="https://datatracker.ietf.org/doc/html/draft-stafordtituss-agentic-mandate-evidence-00">
+  <front>
+    <title>Continuity Evaluation of Agent Delegation Records</title>
+    <author fullname="Staford Titus Selvaraj" initials="S. T." surname="Selvaraj">
+      <organization>Independent</organization>
+    </author>
+    <date day="16" month="November" year="2026"/>
+    <abstract>
+      <t>The AUDIT architecture defines records that capture the user's intent, delegation, authorization state, and the actions that agents take across trust boundaries. Records alone don't answer the question an auditor, an operator, or a relying party asks next: did the executed effect stay within the authority the user delegated? This document defines a deterministic, three-valued evaluation over such records. The outcomes are preserved, violated, and unresolved, and every non-preserved outcome names the invariant that was broken. The document also defines the claim model that the evaluation needs, the roles permitted to sign each record, a mapping onto the AUDIT record types, and a set of interoperable test vectors. It is derived from the Agentic Mandate Evidence Protocol (AMEP).</t>
+    </abstract>
+  </front>
+  <seriesInfo name="Internet-Draft" value="draft-stafordtituss-agentic-mandate-evidence-00"/>
+</reference>
+        <reference anchor="I-D.jones-scitt-dual-receipt" target="https://datatracker.ietf.org/doc/html/draft-jones-scitt-dual-receipt-00">
+  <front>
+    <title>A Dual-Receipt Profile for Binding a Decision Statement to an Independent Policy Evaluation Statement</title>
+    <author fullname="Vince Jones" initials="V." surname="Jones">
+      <organization>Entercation Info Inc.</organization>
+    </author>
+    <date day="15" month="November" year="2026"/>
+    <abstract>
+      <t>This document specifies a dual-receipt profile for recording one disbursement decision as two signed statements, made by two different parties and registered with the same Transparency Service. An approver acting for a fiscal sponsor signs a Decision Statement. A validator acting for a receiving institution signs a Policy Evaluation Statement that binds to the Decision Statement's identifier, receipt, and signature, and records the outcome of a named policy. The profile defines the JSON members of both statements, a canonical encoding based on the JSON Canonicalization Scheme, SHA-256 statement identifiers, a composite identifier, Merkle tree receipts that use the hashing rules of RFC 9162, and a verification procedure. It also states the limits of the evidence: a bundle of statements cannot show that no conflicting evaluation exists, and the times inside the statements are claims made by their signers.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="Internet-Draft" value="draft-jones-scitt-dual-receipt-00"/>
+</reference>
+        <reference anchor="I-D.mih-agent-accountability-conformance" target="https://datatracker.ietf.org/doc/html/draft-mih-agent-accountability-conformance-00">
+  <front>
+    <title>Agent Accountability: A Conformance and Verification Method</title>
+    <author fullname="Steven Mih" initials="S." surname="Mih">
+      <organization>Action State Group, Inc.</organization>
+    </author>
+    <date day="31" month="July" year="2026"/>
+    <abstract>
+      <t>An architecture for auditing agent-driven interactions (draft- kuehlewind-audit-architecture) identifies the record types an auditable agent system produces — interaction, action, delegation, and authorization-transition — and the role of an Auditor that determines whether recorded behaviour matched intent and the authorization in force. That architecture does not specify how an Auditor, or any independent party, deterministically verifies that a set of such records — produced by different parties, in different profiles, and composed into one case — is internally consistent and correctly derives an audit conclusion. This document specifies a horizontal conformance and verification methodology for composed agent-accountability records. It organizes conformance into three tiers: the payload-binding layer, per-record- type (per-slot) conformance, and composition (combination) conformance. It defines the determinism boundary between what is mechanically derivable from the binding rules and the individual records, and what is irreducibly semantic; a conformance-vector discipline (positive, negative, and must-fail cases, checked in both directions) that any record profile reuses rather than reinvents; and a deterministic method for deriving composition-conformance vectors from binding rules, individual-record vectors, a composition manifest, and a set of cross-record predicates. The methodology is profile-agnostic: it applies uniformly to any accountability record type and to any declared composition of them, whether those records are joined across parties or across attestation layers. Its lower two tiers verify a single record, so the method applies where no composition is present and strengthens as records are composed. It is intended as the composition-verification work item of the auditing architecture — the one its enumerated work items do not yet cover.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="Internet-Draft" value="draft-mih-agent-accountability-conformance-00"/>
+</reference>
+        <reference anchor="I-D.hamlett-selo-architecture" target="https://datatracker.ietf.org/doc/html/draft-hamlett-selo-architecture-00">
+  <front>
+    <title>Negotiated, Signed Access Agreements Between Organizations' Agents: Problem Statement and Architecture (Selo)</title>
+    <author fullname="James Bradley Hamlett" initials="J. B." surname="Hamlett"/>
+    <date day="31" month="October" year="2026"/>
+    <abstract>
+      <t>Connecting one organization's systems to another's usually requires a connector built for that pair of systems, whether written by hand, bought from a connector catalog, or packaged as a tool server for an AI model. Connectors scale with the number of pairs, carry long- lived shared credentials, and have no verifiable link to the legal entities involved or to the terms under which access was granted. This document describes that problem and an architecture, called Selo, that aims to reduce the need for such connectors. Agents owned by verified legal entities verify each other, negotiate a typed access agreement that both parties sign, and then execute it through a standard runtime and a gateway in front of each entity's existing API, using credentials bound to the agreement. Each entity maintains its own tested, signed mapping between its system and shared capability profiles. Selo uses existing APIs; it does not replace them. The document states requirements and an architecture to inform discussion of whether, and where, such work belongs in the IETF. It does not specify a protocol.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="Internet-Draft" value="draft-hamlett-selo-architecture-00"/>
+</reference>
+        <reference anchor="I-D.mckenna-webbotauth-collection-attestation" target="https://datatracker.ietf.org/doc/html/draft-mckenna-webbotauth-collection-attestation-02">
+  <front>
+    <title>Attested Conduct for Anonymous Web Data Collection: Use Cases, Requirements, and a Tiered Model</title>
+    <author fullname="Sarah McKenna" initials="S." surname="McKenna">
+      <organization>Independent</organization>
+    </author>
+    <date day="17" month="November" year="2026"/>
+    <abstract>
+      <t>Anonymous Bot Authentication lets a web site learn that an automated client holds a credential from an Anchor whose policies it accepts, without learning which client it is. This document describes web data collection use cases that need that property, and what they require of the evidence an Anchor evaluates, of what a site can verify about conduct it cannot attribute, and of what a buyer of collected data needs to see. It proposes a tiered model. Collectors register signed statements of their own conduct in a SCITT Transparency Service; the site, its security intermediary, or a network intermediary may corroborate them; and an Anchor acting as a certifying body may appraise them. Coarse, unlinkable attributes about the data's eventual recipient let a site restrict use by category of recipient without learning who the recipient is.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="Internet-Draft" value="draft-mckenna-webbotauth-collection-attestation-02"/>
+</reference>
+        <reference anchor="I-D.birkholz-vcon-ai-agent-extension" target="https://datatracker.ietf.org/doc/html/draft-birkholz-vcon-ai-agent-extension-00">
+  <front>
+    <title>An AI Agent Extension for Virtualized Conversations (vCon)</title>
+    <author fullname="Henk Birkholz" initials="H." surname="Birkholz">
+      <organization>Fraunhofer SIT</organization>
+    </author>
+    <author fullname="Daniel Petrie" initials="D." surname="Petrie">
+      <organization>SIPez LLC</organization>
+    </author>
+    <author fullname="Thomas McCarthy-Howe" initials="T." surname="McCarthy-Howe">
+      <organization>VCONIC</organization>
+    </author>
+    <author fullname="Jonathan Rosenberg" initials="J." surname="Rosenberg">
+      <organization>jdrosen.net</organization>
+    </author>
+    <author fullname="Orie Steele" initials="O." surname="Steele"/>
+    <date day="2" month="November" year="2026"/>
+    <abstract>
+      <t>AI agents that use large language models increasingly perform consequential tasks on behalf of humans and other AI agents. Demonstrating that recorded AI agent behavior truthfully represents actual behavior is essential for accountability, compliance, and human oversight. To achieve that goal, this document defines an extension to the Virtualized Conversation (vCon) object format, allowing a vCon to capture a conversation between a human and an AI agent, or between AI Agents. The vCon core format can already capture the back and forth messages (including text and voice) sent by AI agents, but additional extensions are required to fully reproduce the AI agent trajectory, such as agent metadata, message exchanges, tool invocations, reasoning traces, system events, file attribution, etc. This document defines those extensions in both descriptive language and formal CDDL definitions. This draft is a replacement for the former Verifiable Agent Conversation Records specification, which was a standalone format and not an extension of vCon.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="Internet-Draft" value="draft-birkholz-vcon-ai-agent-extension-00"/>
+</reference>
+        <reference anchor="I-D.dkg-audits-json" target="https://datatracker.ietf.org/doc/html/draft-dkg-audits-json-01">
+  <front>
+    <title>Automated Discovery Of Audit Reports (audits.json)</title>
+    <author fullname="Daniel Kahn Gillmor" initials="D. K." surname="Gillmor">
+      <organization>American Civil Liberties Union</organization>
+    </author>
+    <author fullname="Marissa Kumar Gerchick" initials="M. K." surname="Gerchick">
+      <organization>American Civil Liberties Union</organization>
+    </author>
+    <date day="19" month="October" year="2026"/>
+    <abstract>
+      <t>This document describes a mechanism that an organization can use to enable automatic discovery of documents associated with regulatory compliance. It is motivated by regulations that require, for example, publicly accessible audits of automated decision-making processes in hiring.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="Internet-Draft" value="draft-dkg-audits-json-01"/>
+</reference>
+        <reference anchor="RFC6838" target="https://www.rfc-editor.org/info/rfc6838" xml:base="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.6838.xml">
+          <front>
+            <title>Media Type Specifications and Registration Procedures</title>
+            <author fullname="N. Freed" initials="N." surname="Freed"/>
+            <author fullname="J. Klensin" initials="J." surname="Klensin"/>
+            <author fullname="T. Hansen" initials="T." surname="Hansen"/>
+            <date month="January" year="2013"/>
+            <abstract>
+              <t>This document defines procedures for the specification and registration of media types for use in HTTP, MIME, and other Internet protocols. This memo documents an Internet Best Current Practice.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="BCP" value="13"/>
+          <seriesInfo name="RFC" value="6838"/>
+          <seriesInfo name="DOI" value="10.17487/RFC6838"/>
+        </reference>
+        <reference anchor="RFC7942" target="https://www.rfc-editor.org/info/rfc7942"><front><title>Improving Awareness of Running Code: The Implementation Status Section</title><author fullname="Y. Sheffer" initials="Y." surname="Sheffer"/><author fullname="A. Farrel" initials="A." surname="Farrel"/><date month="July" year="2016"/></front><seriesInfo name="BCP" value="205"/><seriesInfo name="RFC" value="7942"/><seriesInfo name="DOI" value="10.17487/RFC7942"/></reference>
+        <reference anchor="RFC8792" target="https://www.rfc-editor.org/info/rfc8792" xml:base="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8792.xml">
+          <front>
+            <title>Handling Long Lines in Content of Internet-Drafts and RFCs</title>
+            <author fullname="K. Watsen" initials="K." surname="Watsen"/>
+            <author fullname="E. Auerswald" initials="E." surname="Auerswald"/>
+            <author fullname="A. Farrel" initials="A." surname="Farrel"/>
+            <author fullname="Q. Wu" initials="Q." surname="Wu"/>
+            <date month="June" year="2020"/>
+            <abstract>
+              <t>This document defines two strategies for handling long lines in width-bounded text content. One strategy, called the "single backslash" strategy, is based on the historical use of a single backslash ('\') character to indicate where line-folding has occurred, with the continuation occurring with the first character that is not a space character (' ') on the next line. The second strategy, called the "double backslash" strategy, extends the first strategy by adding a second backslash character to identify where the continuation begins and is thereby able to handle cases not supported by the first strategy. Both strategies use a self-describing header enabling automated reconstitution of the original content.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="RFC" value="8792"/>
+          <seriesInfo name="DOI" value="10.17487/RFC8792"/>
+        </reference>
+        <reference anchor="RFC9943" target="https://www.rfc-editor.org/info/rfc9943" xml:base="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9943.xml">
+          <front>
+            <title>An Architecture for Trustworthy and Transparent Digital Supply Chains</title>
+            <author fullname="H. Birkholz" initials="H." surname="Birkholz"/>
+            <author fullname="A. Delignat-Lavaud" initials="A." surname="Delignat-Lavaud"/>
+            <author fullname="C. Fournet" initials="C." surname="Fournet"/>
+            <author fullname="Y. Deshpande" initials="Y." surname="Deshpande"/>
+            <author fullname="S. Lasker" initials="S." surname="Lasker"/>
+            <date month="June" year="2026"/>
+            <abstract>
+              <t>Traceability in supply chains is a growing security concern. While Verifiable Data Structures (VDSs) have addressed specific issues, such as equivocation over digital certificates, they lack a universal architecture for all supply chains. This document defines such an architecture for single-issuer signed statement transparency. It ensures extensibility and interoperability between different transparency services as well as compliance with various auditing procedures and regulatory requirements.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="RFC" value="9943"/>
+          <seriesInfo name="DOI" value="10.17487/RFC9943"/>
+        </reference>
+        <reference anchor="I-D.mih-scitt-agent-action-capsule" target="https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule-05" xml:base="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.mih-scitt-agent-action-capsule.xml">
+          <front>
+            <title>An Agent Action Capsule Profile for SCITT</title>
+            <author fullname="Steven Mih" initials="S." surname="Mih">
+              <organization>Action State Group, Inc.</organization>
+            </author>
+            <date day="26" month="September" year="2026"/>
+            <abstract>
+              <t>This document defines a SCITT statement profile for recording what an AI agent did: the Agent Action Capsule. A Capsule is a digest- committed record of one agent action carrying its verdict-level disposition (executed, blocked, denied, errored, timed out), the deterministic constraints that were evaluated, the effect that was committed together with a confirmed-effect binding that distinguishes a dispatched attempt from an observed result, and an honest human-in- the-loop flag. Capsules are identified independently of signing and MAY be authenticated by one or more COSE_Sign1 Producer Envelopes. Its Capsule ID can separately be made transparent by registration in a SCITT Transparency Service [I-D.ietf-scitt-scrapi]. A Capsule is recorded on every verdict, including refusals: a blocked or denied Capsule is the auditor-grade evidence that a gate worked.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-mih-scitt-agent-action-capsule-05"/>
+        </reference>
+        <reference anchor="I-D.gruszka-signed-evaluation-receipts" target="https://datatracker.ietf.org/doc/html/draft-gruszka-signed-evaluation-receipts-04" xml:base="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.gruszka-signed-evaluation-receipts.xml">
+          <front>
+            <title>Signed Evaluation Receipts</title>
+            <author fullname="Konrad Gruszka" initials="K." surname="Gruszka">
+              <organization>b7n0de</organization>
+            </author>
+            <date day="26" month="October" year="2026"/>
+            <abstract>
+              <t>This document defines a Signed Evaluation Receipt: one JSON object that records one evaluation result, whether a stated threshold held for a stated metric of a stated test suite, and signs it with Ed25519 over a domain-separated encoding of its canonical bytes. A receipt shows who signed the recorded bytes. It does not show that the recorded result is true. A receipt does not prove registration with a Transparency Service. In SCITT, transparency additionally requires registering a Signed Statement carrying the receipt or its digest with a Transparency Service and verifying the resulting SCITT Receipt. Registration and verification of the resulting SCITT Receipt are outside this document.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-gruszka-signed-evaluation-receipts-04"/>
+        </reference>
+        <reference anchor="I-D.kuehlewind-audit-architecture" target="https://datatracker.ietf.org/doc/html/draft-kuehlewind-audit-architecture-01" xml:base="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.kuehlewind-audit-architecture.xml">
+          <front>
+            <title>An Architecture for Auditing Agent Delegation and Interactions</title>
+            <author fullname="Mirja Kühlewind" initials="M." surname="Kühlewind">
+              <organization>Ericsson</organization>
+            </author>
