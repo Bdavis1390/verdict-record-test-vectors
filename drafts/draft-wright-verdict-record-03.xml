@@ -1,0 +1,246 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" category="exp" docName="draft-wright-verdict-record-03" ipr="trust200902" version="3" xml:lang="en" tocInclude="true" sortRefs="true" symRefs="true">
+  <front>
+    <title abbrev="Verdict Records">Verdict Records: Results on Claims that Cite Receipts as Evidence</title>
+    <seriesInfo name="Internet-Draft" value="draft-wright-verdict-record-03"/>
+    <author fullname="Darren Wright" initials="D." surname="Wright">
+      <organization>Sencor AI S.L.</organization>
+      <address>
+        <postal>
+          <country>Spain</country>
+        </postal>
+        <email>darren@sencor.ai</email>
+      </address>
+    </author>
+    <date day="22" month="November" year="2026"/>
+    <keyword>verdict</keyword>
+    <keyword>claim</keyword>
+    <keyword>receipt</keyword>
+    <keyword>evidence</keyword>
+    <abstract>
+      <t>This document defines a verdict record: a statement, bound to its issuer, of a result reached on a claim, together with the evidence the result relies on and the rule by which the result can be re-derived. Evidence is cited by digest and can be a receipt or record in any format, such as a SCITT Receipt or an Agent Action Capsule. The document defines how a checker checks a verdict record and what such a check does and does not show. It defines no receipt format and changes none.</t>
+    </abstract>
+  </front>
+  <middle>
+    <section anchor="intro">
+      <name>Introduction</name>
+      <t>Many formats record that something happened or that something was said. A SCITT Signed Statement, registered on a Transparency Service, yields a Receipt <xref target="RFC9943"/>. An Agent Action Capsule records one agent action and its disposition <xref target="I-D.mih-scitt-agent-action-capsule"/>. A Signed Evaluation Receipt records one evaluation result <xref target="I-D.gruszka-signed-evaluation-receipts"/>. A Receipt is issued by the Transparency Service on which the statement is registered.</t>
+      <t>These formats record acts and statements. They do not record a conclusion about them. This document defines that conclusion: a verdict record. A verdict record states a result reached on a claim, and cites receipts and records as its evidence. It does not define how evidence is captured. It does not replace any receipt format.</t>
+      <t>A verdict record names the rule that gave its result. Where the rule is mechanical, any checker that holds the evidence can run the rule again and compare. Where no mechanical rule can give the result, the record says so. A check then shows only what the result was based on, and when.</t>
+      <t>A check of a verdict record never shows that a claim is true. It shows that the issuer stated the result, on the stated evidence, under the stated rule.</t>
+      <t>The audit architecture <xref target="I-D.kuehlewind-audit-architecture"/> describes an Auditor. The Auditor decides whether recorded behaviour matched the user's intent and the authorization in force, and whether recorded evidence supports or contradicts a claim. A verdict record is one way to record that decision. A party that trusts neither the agent nor its operator can then check what the decision was based on. The records that the architecture defines can be its evidence.</t>
+      <section anchor="overview">
+        <name>An Example</name>
+        <t>A person approves a refund of 120.00 EUR. An agent then sends a payment of 150.00 EUR. Three signed records exist: the approval, the agent's execution receipt, and the payment provider's record of what was paid.</t>
+        <t>An auditor writes a verdict record. Its claim is "the payment was as approved". Its evidence is the three records, each cited by the SHA-256 digest of its bytes. Its rule compares the approved amount with the paid amount. Its result is that the payment was not as approved.</t>
+        <t>A checker who holds the three records runs the same rule on them. If the checker gets the same result, the record is released. If the checker gets a different result, the record is refused. If the checker cannot read one of the records, the record is held, and the report names the missing record. The record never says that the auditor is right. It lets anyone see what the result rests on, and repeat it.</t>
+      </section>
+      <section anchor="reqlang">
+        <name>Requirements Language</name>
+        <t>The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they appear in all capitals, as shown here.</t>
+      </section>
+      <section anchor="terms">
+        <name>Terminology</name>
+        <dl newline="false" spacing="normal">
+          <dt>Claim:</dt>
+          <dd>A statement whose support is in question. A record or receipt in any format can carry a claim. A claim can also be stated as text.</dd>
+          <dt>Evidence item:</dt>
+          <dd>A sequence of bytes that a verdict record cites by its digest, such as a receipt, a signed statement or a record.</dd>
+          <dt>Issuer:</dt>
+          <dd>The party whose key binds a verdict record. The record names it in its <tt>writer</tt> member.</dd>
+          <dt>Checker:</dt>
+          <dd>Whoever runs the checks of <xref target="checking"/>. A checker needs no access to the issuer's systems.</dd>
+          <dt>Presenter:</dt>
+          <dd>Whoever gives the checker a verdict record and its evidence items. That can be the issuer, a party that relies on the record, or anyone.</dd>
+          <dt>Rule:</dt>
+          <dd><t>A named, specified procedure that gives a result again from the inputs a record names (<xref target="members"/>). The name <tt>judgement</tt> means that no mechanical rule can give the result again.</t><t>A rule name other than <tt>judgement</tt> SHOULD identify the version of the specification it names. A changed rule then has a new name. A rule name can be a URI that carries the SHA-256 digest of the specification's bytes, such as an ni URI <xref target="RFC6920"/>. A checker then holds a specification under that name only if the specification's bytes have that digest.</t></dd>
+          <dt>Verdict:</dt>
+          <dd><t>In this document, the result a verdict record states. The record's issuer reaches it on a claim, and it is checked as <xref target="checking"/> says.</t><t>Other documents use the word for other things: the status an acting party records about its own action <xref target="I-D.noa-scitt-ai-agent-receipt"/>; a Verifier's finding on a delivery within one task contract <xref target="I-D.laxsharma-pact"/>; or a field in the output of a settlement function <xref target="I-D.oga-musubi-settlement"/>. A verdict record can cite each of these as evidence. None of them is a verdict record.</t></dd>
+        </dl>
+      </section>
+    </section>
+    <section anchor="record">
+      <name>The Verdict Record</name>
+      <section anchor="encoding">
+        <name>Encoding and Digests</name>
+        <t>A verdict record is a JSON object <xref target="RFC8259"/> in canonical form. The canonical form is that of the JSON Canonicalization Scheme <xref target="RFC8785"/>, restricted by this section to ASCII member names and integer numbers. In canonical form:</t>
+        <ul>
+          <li>Object members are sorted by name, compared as sequences of UTF-16 code units. For ASCII names, this is the same as comparing code points.</li>
+          <li>There is no whitespace outside strings.</li>
+          <li>Strings escape only the quotation mark (as \"), the reverse solidus (as \\) and the control characters U+0000 to U+001F, each written as \b, \t, \n, \f or \r where one of those applies and otherwise as \u followed by four lowercase hex digits.</li>
+          <li>Every other character, the solidus and U+007F included, is written as its UTF-8 bytes.</li>
+          <li>Numbers are integers.</li>
+          <li>Arrays keep their order.</li>
+        </ul>
+        <t>Re-serializing the parsed record MUST give the same bytes. A member name that holds a character outside ASCII (U+0000 to U+007F), at any depth, breaks this section. A member value can hold any character.</t>
+        <t>A verdict record MUST be strict JSON:</t>
+        <ul>
+          <li>valid UTF-8 that does not start with a byte-order mark;</li>
+          <li>no object, at any depth, has the same member name twice;</li>
+          <li>no escape forms a lone surrogate.</li>
+        </ul>
+        <t>A checker MUST refuse JSON nested deeper than 32 levels at any point. The record itself is at level 1. Each object or array inside it adds one level.</t>
+        <t>An integer is written as an optional minus sign and digits only. It has no leading zero, no fraction and no exponent. It lies between -(2^53 - 1) and 2^53 - 1. A number in the record's bytes written with a fraction or an exponent, such as 1.0 or 1e2, breaks this section.</t>
+        <t>A time is UTC, written YYYY-MM-DDTHH:MM:SS.ffffffZ with exactly six fraction digits. It names a day that exists in the Gregorian calendar and a second from 00 to 59. Two times are compared as the instants they name. In this form, that is the order of their strings.</t>
+        <t>Hex is lowercase, two characters per byte, with no prefix.</t>
+        <t>A member of the wrong JSON type is refused at the step that reads it.</t>
+        <t>Three kinds of record are refused before any step runs: bytes that break the rules of this section; a record that breaks <xref target="members"/> other than in <tt>evidence</tt> and <tt>check</tt>; and a record that breaks <xref target="claim"/>. The state is then refused, and no step has a result.</t>
+        <t>A refusal before any step is named by the section whose rule the record breaks: this section, <xref target="members"/> or <xref target="claim"/>. A rule of form that this section states and <xref target="members"/> applies to a member, such as the form of a time or of hex, is a rule of this section. Where a record breaks rules of more than one of the three sections, the refusal is named by the first of them in that order. Two checkers name the same refusal by the same section. Their words for the rule broken can differ.</t>
+        <t>The digest of a verdict record, and of an evidence item, is the SHA-256 hash <xref target="FIPS180-4"/> of its exact bytes, written in hex. This document defines no salted or hiding form of digest.</t>
+      </section>
+      <section anchor="members">
+        <name>Members</name>
+        <t>A verdict record has exactly the members below. No other member is allowed. The members <tt>v</tt>, <tt>kind</tt>, <tt>key</tt>, <tt>version</tt>, <tt>writer</tt> and <tt>body</tt> MUST be present. A record without <tt>evidence</tt> or <tt>check</tt> can be parsed, but fails step 1 or step 2 of <xref target="steps"/>.</t>
+        <dl newline="false" spacing="normal">
+          <dt><tt>v</tt>:</dt>
+          <dd>A string. This document defines the value "verdict-record/1". A record with any other value breaks this section.</dd>
+          <dt><tt>kind</tt>:</dt>
+          <dd>A string: the record kind. This document defines two kinds. "check-run" is a run of a mechanical rule on the inputs the record names. "model-decision" is a decision made by an AI model. A kind that starts with "x-" is private. A checker reads any string as a kind, including one this document does not define. Only step 1 depends on the kind.</dd>
+          <dt><tt>key</tt>:</dt>
+          <dd>A non-empty string: the record's key within its kind, chosen by the issuer. It MUST be opaque.</dd>
+          <dt><tt>version</tt>:</dt>
+          <dd>An integer of 1 or more: the version of this record for this key.</dd>
+          <dt><tt>supersedes</tt>:</dt>
+          <dd>Null, or absent, for version 1. For a later version it MUST be present and is the digest of the previous version. The previous version is a record with the same <tt>writer</tt>, <tt>kind</tt> and <tt>key</tt>, and a <tt>version</tt> one lower. <xref target="state"/> says what a checker reports about it.</dd>
+          <dt><tt>writer</tt>:</dt>
+          <dd>A non-empty string: the issuer, the party whose key binds the record.</dd>
+          <dt><tt>actor</tt>:</dt>
+          <dd>An object: who reached the result. Its members are <tt>type</tt> ("person" or "system") and <tt>id</tt>. For a system, it also has <tt>model</tt> and <tt>model_version</tt>. It has no other members. The values of <tt>id</tt>, <tt>model</tt> and <tt>model_version</tt> are strings.</dd>
+          <dt><tt>act_time</tt>:</dt>
+          <dd>A time: when the result was reached, by the issuer's statement.</dd>
+          <dt><tt>evidence</tt>:</dt>
+          <dd>An array of the evidence items this record relies on. Each entry is an object with exactly two members: <tt>sha256</tt>, the digest of the item (<xref target="encoding"/>); and <tt>format</tt>, a non-empty string that names the format by whose rules the item is verified (<xref target="formats"/>).</dd>
+          <dt><tt>check</tt>:</dt>
+          <dd><t>An object with exactly these members:</t><ul><li><tt>rule</tt>: a non-empty string, the name of the rule;</li><li><tt>inputs</tt>: optional, described below;</li><li><tt>result</tt>: any JSON value, the result the rule gave. The rule's specification fixes the results it can give.</li></ul><t>The member <tt>inputs</tt> is an object. Each of its members names one input of the rule. Its value says where the checker reads that input:</t><ul><li>A string: the name of a member of <tt>body</tt>. The input is that member's value.</li><li>An object with the member <tt>evidence</tt>, an integer index into the <tt>evidence</tt> array, and optionally the member <tt>pointer</tt>, and no other member. With no <tt>pointer</tt>, the input is the digest the checker computes from the item it holds for that entry. With <tt>pointer</tt>, a JSON Pointer <xref target="RFC6901"/>, the input is the value at that pointer in the item's bytes. The checker parses the item as strict JSON by the rules of <xref target="encoding"/>. The item need not be in canonical form. The pointer "" means the whole document <xref target="RFC6901"/>, so it makes the whole parsed item the input. That is how a rule runs a format's own check again over an item.</li></ul><t>An issuer SHOULD bind an input to evidence, not copy a value from an evidence item into <tt>body</tt>. A copy is the issuer's statement. A bound input is read from the cited bytes.</t></dd>
+          <dt><tt>body</tt>:</dt>
+          <dd>An object: the content of the record. Its members depend on <tt>kind</tt>. It holds the claim (<xref target="claim"/>) and any values that the rule reads from <tt>body</tt>.</dd>
+        </dl>
+      </section>
+      <section anchor="claim">
+        <name>The Claim</name>
+        <t>The member <tt>body.claim</tt>, which MUST be present, names the claim the verdict is about. It is an object with exactly one of two members:</t>
+        <ul>
+          <li><tt>text</tt>: a string that states the claim; or</li>
+          <li><tt>ref</tt>: an evidence entry, as in <tt>evidence</tt>, for the record or receipt that carries the claim.</li>
+        </ul>
+        <t>When <tt>ref</tt> is used, the same entry MUST also appear in <tt>evidence</tt>. That is, <tt>evidence</tt> is an array with an entry equal to <tt>ref</tt> as a JSON value (<xref target="steps"/>). A record whose <tt>ref</tt> does not appear in <tt>evidence</tt>, including a record with no <tt>evidence</tt> array, breaks this section and is refused before any step runs (<xref target="encoding"/>).</t>
+      </section>
+    </section>
+    <section anchor="carriage">
+      <name>Carrying a Verdict Record</name>
+      <t>This document does not define how a verdict record is signed, time-stamped or made available. A checker needs three things from the container that carries the record:</t>
+      <ul>
+        <li>the exact bytes of the record;</li>
+        <li>a key that bound those bytes, shown to belong to the party the record names in <tt>writer</tt>;</li>
+        <li>an upper time bound: a time no later than which the record existed. The checker sets this bound itself.</li>
+      </ul>
+      <t>By default, the upper time bound is the time at which the checker first held the record's bytes. The checker can hold an earlier bound from outside the issuer's reach, such as a Receipt it verifies or a time-stamp token from an authority it trusts. It may use that bound instead. A time stated by the issuer, in the record or in an item, is not an upper time bound.</t>
+      <t>One such container is a SCITT Signed Statement whose payload is the verdict record, registered on a Transparency Service whose Receipt the checker verifies <xref target="RFC9943"/>.</t>
+      <t>The container may not show that the record is the writer's. The steps of <xref target="steps"/> still run and are reported. The state is held, with the reason (<xref target="state"/>), even where a step FAILs. A failure in bytes not shown to be the writer's is not reported as the writer's.</t>
+    </section>
+    <section anchor="checking">
+      <name>Checking a Verdict Record</name>
+      <section anchor="results">
+        <name>Results of a Step</name>
+        <dl newline="false" spacing="normal">
+          <dt>PASS:</dt>
+          <dd>the step ran and its condition holds.</dd>
+          <dt>FAIL:</dt>
+          <dd>the step ran and its condition does not hold. The result names the step.</dd>
+          <dt>NOT RUN:</dt>
+          <dd>an input the step needs is missing, or is not shown to come from outside the issuer's reach (<xref target="inputs"/>). The result names the step and the input it needs.</dd>
+        </dl>
+        <t>When a step cannot run, the check continues with its other steps. If any step FAILs, the check FAILs at the first step that FAILed, whether or not an earlier step could not run. Otherwise, the check is NOT RUN at the first step that could not run. That step is the step the check names. A record refused before any step names no step. A section names its refusal (<xref target="encoding"/>).</t>
+        <t>Two checkers that implement this document and hold the same inputs MUST give the same result and name the same step. No step reads the checker's clock.</t>
+      </section>
+      <section anchor="inputs">
+        <name>Inputs</name>
+        <t>Every input that a step relies on MUST come from outside the issuer's reach. In this document, an input is outside the issuer's reach in two ways only:</t>
+        <ul>
+          <li>the checker computes it from bytes it holds: a digest, a signature, or the re-run of a rule; or</li>
+          <li>it is the checker's own input: its policy (<xref target="policy"/>), its trust anchors, this document, and the rule specifications it holds.</li>
+        </ul>
+        <t>A checker MUST NOT take its own inputs from the record or from the issuer.</t>
+        <t>A statement made by the issuer alone, such as the content of the record, can be reported. It MUST NOT make a step PASS that would otherwise not pass.</t>
+        <t>A step MUST NOT rely on the absence of a statement that the issuer or the presenter could withhold.</t>
+        <t>There is one exception. Under the default policy (<xref target="policy"/>), step 3 can rely on a value in <tt>body</tt> that <tt>check.inputs</tt> names. That value is the issuer's statement. The report names each such input, so a reader can see which inputs came from the issuer.</t>
+      </section>
+      <section anchor="steps">
+        <name>Steps</name>
+        <t>Step 1. The member <tt>check</tt> MUST be present. It MUST name a rule and give a result. The rule <tt>judgement</tt> is allowed only for kinds that the checker's policy lists. Otherwise step 1 FAILs.</t>
+        <t>Step 2. The member <tt>evidence</tt> MUST be an array of entries as in <xref target="members"/>. For each entry, the checker MUST hold an item whose digest equals the entry's <tt>sha256</tt>. If it does not, step 2 is NOT RUN, naming the entry.</t>
+        <t>Each item is verified by the rules of the format its entry names. The checker does not rely on an item in these cases:</t>
+        <ul>
+          <li>the item does not verify;</li>
+          <li>the checker's policy does not list its format;</li>
+          <li>the policy lists its format, but the checker holds no rules for that format.</li>
+        </ul>
+        <t>Step 2 is then NOT RUN, naming the item. Step 2 examines every entry. When it is NOT RUN, it names every entry it cannot rely on, each with its reason. An <tt>evidence</tt> array with no entries passes step 2.</t>
+        <t>An item that is itself a verdict record is checked by this section, as a record of its own. It verifies only when its own state is released. An item's verification can give it an upper time bound. That bound MUST NOT be later than the upper time bound of the record that cites it. If it is later, step 2 is NOT RUN.</t>
+        <t>The checker's policy sets how deep such citations are followed. The record being checked is at depth 0, so following one citation needs a depth of 1 or more. Beyond that depth, step 2 is NOT RUN.</t>
+        <t>Step 3. If the rule is <tt>judgement</tt>, step 3 runs nothing again and PASSes. If <tt>check</tt> does not name a rule and give a result, step 3 is NOT RUN. Otherwise the checker resolves each input that <tt>check.inputs</tt> names (<xref target="members"/>), whether or not it holds the rule's specification.</t>
+        <t>If <tt>check.inputs</tt> is present and is not an object, that is a FAIL of this step, not a result of the rule. The same applies when an input cannot be resolved:</t>
+        <ul>
+          <li>no such member of <tt>body</tt>;</li>
+          <li>no such evidence entry;</li>
+          <li>a binding object without <tt>evidence</tt>, or with another member;</li>
+          <li>an index or a pointer of the wrong JSON type;</li>
+          <li>a pointer that does not resolve;</li>
+          <li>an item that is not JSON by the rules of <xref target="encoding"/>.</li>
+        </ul>
+        <t>An item read through a pointer is parsed by the strict-JSON and nesting rules of <xref target="encoding"/> only. It need not be in canonical form, and its numbers need not be integers.</t>
+        <t>Some inputs make step 3 NOT RUN: an input bound to an evidence item that the checker does not hold, or that step 2 does not rely on; and an input read from <tt>body</tt> when the checker's policy reads inputs from evidence only (<xref target="policy"/>).</t>
+        <t>If the rule is not <tt>judgement</tt>, the checker MUST hold the rule's specification to run it again. If it does not, step 3 is NOT RUN, naming the rule's specification as the input it needs.</t>
+        <t>A rule specification MUST state how its inputs are compared. This includes what a value present in one input and absent from the other means. The specification names that meaning as one of three:</t>
+        <ul>
+          <li>the value carries over from the input where it is present;</li>
+          <li>the absent value is a default that the specification declares; or</li>
+          <li>the two inputs are not comparable on that value, and the rule gives the result its specification names for that case.</li>
+        </ul>
+        <t>A rule specification MUST state the inputs the rule takes and the JSON type of each. It MUST give a result for every set of inputs of those types. For a rule the checker holds, a different set of inputs, or an input of another JSON type, is a FAIL of this step.</t>
+        <t>A rule specification MUST state what its result speaks to: what the rule tests, and what a result does not say. For example, a rule that tests whether an item conforms to a stated specification says nothing about whether the item is fit for a purpose.</t>
+        <t>A rule specification MAY name a result by which the rule declines to decide, for example where its inputs are not comparable. That result is compared with <tt>check.result</tt> like any other result. A record whose rule declined is released when the re-run also declines. It shows only that the rule declined on the stated evidence (<xref target="shows"/>). An input the checker cannot read is not a reason for a rule to decline. It makes step 3 NOT RUN.</t>
+        <t>Within step 3, a FAIL outranks a NOT RUN: if any input makes the step FAIL, the step FAILs, whatever the other inputs give. The checker runs the rule again only when every input has been read and is of the stated type. The result of the re-run MUST equal <tt>check.result</tt> as a JSON value. If it does not, step 3 FAILs.</t>
+        <t>Two JSON values are equal when:</t>
+        <ul>
+          <li>both are strings with the same sequence of code points;</li>
+          <li>both are numbers with the same mathematical value;</li>
+          <li>both are true, both are false, or both are null;</li>
+          <li>both are arrays of the same length whose members are equal in order; or</li>
+          <li>both are objects with the same member names whose values are equal name by name.</li>
+        </ul>
+        <t>The check passes when steps 1 to 3 PASS.</t>
+      </section>
+      <section anchor="state">
+        <name>State and Report</name>
+        <t>A checker reports the record's state. There are four states:</t>
+        <ul>
+          <li>released: steps 1 to 3 PASS;</li>
+          <li>held: no step FAILs, and at least one step is NOT RUN;</li>
+          <li>refused: a step FAILs. There is one exception: where the container does not show the record to be the writer's, the state is held (<xref target="carriage"/>);</li>
+          <li>no verdict: the checker's own policy is invalid.</li>
+        </ul>
+        <t>With the state, the checker reports each step's result. For each step that FAILed or did not run, it reports the step. For a step that did not run, it also reports the input that the step needed. It names the step that the check names (<xref target="results"/>). For a record refused before any step, it names the section that names the refusal (<xref target="encoding"/>).</t>
+        <t>The report names each rule input read from <tt>body</tt>, which step 3 can rely on under the default policy. It also names each rule input read from an evidence item. A reader can then see which inputs are the issuer's statement and which the checker read from cited bytes (<xref target="inputs"/>). The report names, as not used, each member of the checker's policy that this document does not define (<xref target="policy"/>).</t>
+        <t>A checker MUST NOT report any word or member that speaks for the whole record and that a reader could take as "this is true". Examples are verified, valid, true, trusted, correct, proven, confirmed and OK. A summary line, where one is printed, names the state and every step's result.</t>
+        <t>This applies to the report on the verdict record. A format's own verification can report a word such as verified for one of its dimensions. A checker can give that report beside its own, attributed to the format. It never puts that word inside its own report or its summary line.</t>
+        <t>A state speaks as of the record's upper time bound. The report states that time and how the checker set it. It also states the SHA-256 digest of the checker's policy, over its canonical form (<xref target="encoding"/>), and of each set of trust anchors the checker used. Another checker can then see what the state rests on.</t>
+        <t>A record's <tt>supersedes</tt> can name an earlier version. Where the checker holds a record with that digest, it checks that record as a record of its own. It reports that state beside the state of the later record. The earlier version's state does not change the later record's state, because the later version can be the correction of the earlier one. Where the checker does not hold a record with that digest, the report states "supersedes not held". No step relies on <tt>supersedes</tt>.</t>
+        <t>Some evidence items that step 2 relies on name, through their verification, the key that signed them. For each such item, the report states how that key stands to the key that bound the record:</t>
+        <ul>
+          <li>the same key;</li>
+          <li>a different key held by the same party;</li>
+          <li>a key held by a different party; or</li>
+          <li>not established.</li>
+        </ul>
+        <t>The checker derives this from its trust anchors and the keys it verified. It never derives it from the record or from a statement in an item. Where its trust anchors do not say whether two keys are held by the same party, the report says not established. This does not change the record's state. It lets a reader who needs evidence from a party other than the writer see whether the record has it.</t>
+      </section>
+      <section anchor="policy">
+        <name>Checker Policy</name>
+        <t>A checker's policy is its own input. It is a JSON object with these members:</t>
+        <dl newline="false" spacing="normal">
+          <dt><tt>judgement_kinds</tt>:</dt><dd>An array of strings: the kinds for which <tt>judgement</tt> is allowed.</dd>
+          <dt><tt>formats</tt>:</dt><dd>An array of strings: the evidence formats that the checker can verify.</dd>
+          <dt><tt>citation_depth</tt>:</dt><dd>An integer of 0 or more: the depth of citation the checker follows (<xref target="steps"/>).</dd>
+          <dt><tt>inputs_from_evidence_only</tt>:</dt><dd>Optional. True or false, and false when absent: whether rule inputs are read from evidence only. By default, each input is read from <tt>body</tt> or from evidence, as the input says.</dd>
+        </dl>
