@@ -659,3 +659,297 @@
             <author fullname="Mirja Kühlewind" initials="M." surname="Kühlewind">
               <organization>Ericsson</organization>
             </author>
+            <author fullname="Henk Birkholz" initials="H." surname="Birkholz">
+              <organization>Fraunhofer SIT</organization>
+            </author>
+            <date day="7" month="September" year="2026"/>
+            <abstract>
+              <t>This document describes an architecture for auditing of agent-driven interactions on the Internet. Autonomous and semi-autonomous software agents, including those based on artificial intelligence, increasingly act on behalf of users, organizations, and services. Existing auditing mechanisms often capture isolated system events but do not consistently represent delegation relationships, user intent, or evolving authorization. In agent-driven systems, auditability requires linking intent, delegation, authorization, and execution. The proposed architecture enables this through distributed audit record generation, propagation of audit context, optional attestation, and additional logging for transparency.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-kuehlewind-audit-architecture-01"/>
+        </reference>
+        <reference anchor="I-D.emirdag-scitt-ai-agent-execution" target="https://datatracker.ietf.org/doc/html/draft-emirdag-scitt-ai-agent-execution-01" xml:base="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.emirdag-scitt-ai-agent-execution.xml">
+          <front>
+            <title>AI Agent Execution Profile of SCITT</title>
+            <author fullname="Pinar Emirdag" initials="P." surname="Emirdag">
+              <organization>Veridic Inc.</organization>
+            </author>
+            <author fullname="Daniel Feichtinger" initials="D." surname="Feichtinger">
+              <organization>Veridic Inc.</organization>
+            </author>
+            <date day="12" month="October" year="2026"/>
+            <abstract>
+              <t>This document defines a SCITT (Supply Chain Integrity, Transparency, and Trust) profile for creating independently verifiable, tamper- evident records of autonomous AI agent actions. The profile defines the AgentInteractionRecord (AIR) as the COSE_Sign1 signed statement payload for material agent actions; maps SCITT roles to the agent execution context, with the Agent Operator as Issuer and an independent Evidence Custodian as Transparency Service; specifies Registration Policy requirements including hash chain integrity, temporal ordering, and sequence completeness; defines a redaction receipt mechanism for privacy-preserving evidence custody; and provides compliance mappings to EU AI Act Articles 12 and 19, DORA, NIST AI RMF, MAS AI Risk Management Guidelines, PCI DSS, and MiFID II.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-emirdag-scitt-ai-agent-execution-01"/>
+        </reference>
+        <reference anchor="I-D.munoz-scitt-permit-profile" target="https://datatracker.ietf.org/doc/html/draft-munoz-scitt-permit-profile-01" xml:base="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.munoz-scitt-permit-profile.xml">
+          <front>
+            <title>A SCITT Profile for Pre-Execution AI Action Authorization Records</title>
+            <author fullname="Christian Munoz" initials="C." surname="Munoz">
+              <organization>Keel API, Inc.</organization>
+            </author>
+            <date day="19" month="July" year="2026"/>
+            <abstract>
+              <t>This document specifies a SCITT (Supply Chain Integrity, Transparency, and Trust) profile for pre-execution authorization records of AI agent actions. The profile defines a Signed Statement type, the "Pre-Execution Authorization Record" (also called a Permit), that records a policy-evaluated decision to allow, deny, or challenge an AI agent action before that action is dispatched to a model provider, tool, or service. The profile cryptographically binds the authorization decision to the canonical bytes of the request that is authorized. When the paired Closure Record carries a dispatch digest, a Verifier can compare the authorized-request digest against the recorded dispatched-request digest; on the managed dispatch path the reference implementation additionally enforces this equality before the request is sent. This revision also introduces authorization-lineage vocabulary. It defines how a Verifier can determine whether the authority conveyed by a child Permit is equal to or narrower than the authority conveyed by its parent (attenuation), given a signed or chain-committed Authority Representation and a declared Comparator Profile. The Permit remains an evidence artifact; this profile specifies the evidence a Verifier needs to make that determination, not a delegation or policy protocol. The profile composes with adjacent profiles for human-authority binding, post-execution material-action evidence, and content-refusal events, referenced rather than replicated.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-munoz-scitt-permit-profile-01"/>
+        </reference>
+        <reference anchor="I-D.noa-scitt-ai-agent-receipt" target="https://datatracker.ietf.org/doc/html/draft-noa-scitt-ai-agent-receipt-01" xml:base="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.noa-scitt-ai-agent-receipt.xml">
+          <front>
+            <title>A SCITT Profile for AI-Agent Action Receipts</title>
+            <author fullname="Tora Toraman" initials="T." surname="Toraman">
+              <organization>NordenSoft</organization>
+            </author>
+            <date day="14" month="August" year="2026"/>
+            <abstract>
+              <t>This document profiles the IETF SCITT (Supply Chain Integrity, Transparency, and Trust) architecture for AI-agent action receipts: tamper-evident, signed, offline-verifiable records of what an autonomous agent was recorded as doing at the governed boundary, under which recorded principal class, with what recorded verdict, and -- where the issuer records one -- under which policy identity. Each receipt is a signed record over a canonical JSON payload, hash- chained so that each record commits to its predecessor, and presented either bare -- the payload with its own native signature -- or enveloped in a COSE_Sign1. This revision specifies how such a receipt is carried as a SCITT Signed Statement, with the protected claims a Transparency Service requires, so that a receipt can be registered. Registration obtains a Transparency Service's signed proof that the statement was registered in its log -- a property a self-signed chain cannot provide alone. It does not, by itself, give an offline holder non-equivocation: that requires consistency proofs and monitoring of the log, which this profile does not specify. The profile makes a deliberately narrow, checkable claim: this is an issuer-authenticated, signature-verifiable, tamper-evident record of the action, the recorded principal class, the recorded verdict, and any policy identity the receipt carries. It explicitly does not claim that the agent was correct, safe, or wise, that the recorded inputs were true or complete, that a named approver authorized this exact action before it ran, that a downstream controller succeeded, or that any physical effect occurred. This revision separates those last three as distinct claims with independent failure behaviour, states the boundary of a shared action digest, and keeps a deterministic offline policy-replay capability out of scope.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-noa-scitt-ai-agent-receipt-01"/>
+        </reference>
+        <reference anchor="I-D.izmaylov-agent-permission-receipts" target="https://datatracker.ietf.org/doc/html/draft-izmaylov-agent-permission-receipts-02" xml:base="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.izmaylov-agent-permission-receipts.xml">
+          <front>
+            <title>Signed Permissions and Action Receipts for Automated Agents</title>
+            <author fullname="Pavel Izmaylov" initials="P." surname="Izmaylov"/>
+            <date day="31" month="October" year="2026"/>
+            <abstract>
+              <t>This document specifies records with which a third party can establish, later and without network access, what an automated agent, such as an artificial intelligence (AI) agent, was permitted to do and what it recorded doing. The person for whom the agent acts, the principal, signs a permission with a passkey; the permission carries limits that a verifier can check mechanically. The agent signs a receipt for each action with Ed25519 and the Module-Lattice-Based Digital Signature Algorithm (ML-DSA-87). Receipts are chained and entered in a log whose signed tree heads are time-stamped. A verifier reports, separately, whether the records are sound and whether each recorded action stayed within its permission. The content of each record is specified independently of its encoding; one encoding, JSON Web Signature (JWS) over canonical JavaScript Object Notation (JSON), is defined.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-izmaylov-agent-permission-receipts-02"/>
+        </reference>
+        <reference anchor="I-D.oga-musubi-settlement" target="https://datatracker.ietf.org/doc/html/draft-oga-musubi-settlement-02" xml:base="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.oga-musubi-settlement.xml">
+          <front>
+            <title>MUSUBI Settlement: Recomputing Whether an Agent Acted Within a Signed Grant</title>
+            <author fullname="Toshikatsu Oga" initials="T." surname="Oga">
+              <organization>The HORIZONs Co., Ltd.</organization>
+            </author>
+            <date day="22" month="October" year="2026"/>
+            <abstract>
+              <t>MUSUBI settlement is a deterministic function that takes a contract signed by two parties, a set of signed records of what an agent did under that contract, and a view of Bitcoin block headers, and computes whether the recorded acts stayed within the grant the contract gives. Anyone holding the same bytes can recompute the result without trusting the party that produced it. This document specifies one well defined part of that function, settle core v0, precisely enough that a second implementation can be written from the text and the published test vectors alone. Settlement is not runtime enforcement and is not a judgement of liability.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-oga-musubi-settlement-02"/>
+        </reference>
+        <reference anchor="I-D.gravit-gevp" target="https://datatracker.ietf.org/doc/html/draft-gravit-gevp-12" xml:base="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.gravit-gevp.xml">
+          <front>
+            <title>Gravit Epistemic Verification Protocol (GEVP)</title>
+            <author fullname="Alex Konviser" initials="A." surname="Konviser">
+              <organization>Gravit Open Network</organization>
+            </author>
+            <date day="2" month="November" year="2026"/>
+            <abstract>
+              <t>The Gravit Epistemic Verification Protocol (GEVP) defines how signed evidence Records about an Artifact are screened, grouped by independent source and evaluated, so that a claim is never promoted beyond what independent evidence supports. It specifies the Epistemic State Machine, the Record format and its signature, the meaning of the signed result of a Record, a verifier registry accepted under a threshold of root keys, a content-addressed Decision Record that anyone can reproduce, and optional signed receipts that let an auditor check a history of decisions offline. It maps these states to the evidence taxonomy of the Gravit Verifiable Epistemic Decision Standard (VEDS).</t>
+            </abstract>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-gravit-gevp-12"/>
+        </reference>
+        <reference anchor="I-D.zhang-audit-record-limits" target="https://datatracker.ietf.org/doc/html/draft-zhang-audit-record-limits-00" xml:base="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.zhang-audit-record-limits.xml">
+          <front>
+            <title>What an Agent Audit Record Can and Cannot Establish</title>
+            <author fullname="Kevin Zhang" initials="K." surname="Zhang">
+              <organization>Tersign</organization>
+            </author>
+            <date day="27" month="October" year="2026"/>
+            <abstract>
+              <t>Agent audit records are signed, chained, counter-signed, timestamped, and registered with transparency services. Each mechanism establishes a narrower fact than it is often taken to establish. This document states, for any record format, protocol, or payment method, what a check of an agent audit record can and cannot establish about four properties: the independence of the entities that signed or observed it, the completeness of a set of records, the time at which a record or an action existed, and the result that a verifier reports. It defines independence by control rather than by key or process separation, separates the independence of a signer from the independence of an observation, states which commitments cannot support a report that a set of records is complete, and requires a verifier to report unauthenticated content as unauthenticated. It defines no record format, role, log, or service.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-zhang-audit-record-limits-00"/>
+        </reference>
+        <reference anchor="I-D.sparysh-pala-audit" target="https://datatracker.ietf.org/doc/html/draft-sparysh-pala-audit-02" xml:base="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.sparysh-pala-audit.xml">
+          <front>
+            <title>PALA-1: A Tamper-Evident Audit Record Format for Constrained and Disconnected Deployments</title>
+            <author fullname="Andrii Sparysh" initials="A." surname="Sparysh">
+              <organization>Assault Consulting</organization>
+            </author>
+            <author fullname="Oleksandr Verteletskyi" initials="O." surname="Verteletskyi">
+              <organization>Assault Consulting</organization>
+            </author>
+            <date day="22" month="October" year="2026"/>
+            <abstract>
+              <t>This document describes PALA-1 -- version 1 of the Portable Append- only Log for Audit -- a compact binary record format for tamper- evident audit trails produced by AI inference runtimes and robotic control systems. It is designed for a class of deployment defined by three constraints that hold together: the hardware is computationally modest and its cycles are reserved for the workload and the power budget rather than for the audit trail; no external witness is reachable, whether because policy forbids outbound contact or because the platform operates beyond connectivity, so a witness is unavailable by rule or by physics rather than by circumstance; and the right to verify the trail is separated from the right to read what it records. Records form an append-only hash chain. Integrity verification requires no key material of any kind, inspects no record bodies, and costs one hash per record rather than one signature. The format distinguishes three separately answerable questions -- internal consistency, completeness against an external anchor, and existence at a point in time against an external witness -- and states which of the three a given trail actually supports rather than implying all three. The format is frozen at version 1.0 and is described here as it is. This document presents an existing wire format; it does not revise one. Where a deployment does permit an external witness, a chain head may be published to a transparency service such as that of the Supply Chain Integrity, Transparency, and Trust architecture (SCITT, RFC 9943); that path is described but is not part of the hashing contract.</t>
+            </abstract>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-sparysh-pala-audit-02"/>
+        </reference>
+        <reference anchor="I-D.gruszka-audit-decision-receipts" target="https://datatracker.ietf.org/doc/html/draft-gruszka-audit-decision-receipts-10"><front><title>Decision Receipts for Approvals, Declined Actions and Executed Actions in Agent Audit Records</title><author fullname="Konrad Gruszka" initials="K." surname="Gruszka"/><date day="17" month="November" year="2026"/></front><seriesInfo name="Internet-Draft" value="draft-gruszka-audit-decision-receipts-10"/></reference><reference anchor="I-D.durga-agenttrust-trace-verification" target="https://datatracker.ietf.org/doc/html/draft-durga-agenttrust-trace-verification-00"><front><title>Cryptographic Execution-Trace Verification, JCS Canonicalization, and Fail-Closed Delegation Attestation for Autonomous AI Agents</title><author fullname="Raghuvar Karthik Durga" initials="R. K." surname="Durga"/><date day="29" month="October" year="2026"/></front><seriesInfo name="Internet-Draft" value="draft-durga-agenttrust-trace-verification-00"/></reference><reference anchor="I-D.durga-pquip-pqc-agentic-delegation" target="https://datatracker.ietf.org/doc/html/draft-durga-pquip-pqc-agentic-delegation-00"><front><title>Post-Quantum Hybrid Cryptographic Delegation Chains and Merkle-Aggregated Execution Receipts for Autonomous AI Agents</title><author fullname="Raghuvar Karthik Durga" initials="R. K." surname="Durga"/><date day="31" month="October" year="2026"/></front><seriesInfo name="Internet-Draft" value="draft-durga-pquip-pqc-agentic-delegation-00"/></reference><reference anchor="VATE" target="https://github.com/Poke-nushi/Verifiable-Agent-Trust-Envelope/blob/b64ab7efeaf00ee285c1fdf15759dbcf792374f8/reference/recipient-inbox/README.md"><front><title>Verifiable Agent Trust Envelope (VATE): recipient inbox reference example</title><author fullname="Takao Sato" initials="T." surname="Sato"/><date year="2026" month="November"/></front></reference><reference anchor="I-D.kroehl-agentic-trust-aae" target="https://datatracker.ietf.org/doc/html/draft-kroehl-agentic-trust-aae-02"><front><title>Agent Authorization Envelope (AAE): A Machine-Evaluable Authorization Structure for Autonomous AI Agents</title><author fullname="Lars Kersten Kroehl" initials="L. K." surname="Kroehl"><organization>CryptoKRI GmbH</organization></author><date day="6" month="September" year="2026"/></front><seriesInfo name="Internet-Draft" value="draft-kroehl-agentic-trust-aae-02"/></reference><reference anchor="I-D.lemonnier-scitt-decision-provenance" target="https://datatracker.ietf.org/doc/html/draft-lemonnier-scitt-decision-provenance-01"><front><title>Decision Provenance for SCITT: binding software releases and agent actions to the decisions behind them</title><author fullname="Laurent Lemonnier" initials="L." surname="Lemonnier"><organization>iSoluce</organization></author><date day="2" month="November" year="2026"/></front><seriesInfo name="Internet-Draft" value="draft-lemonnier-scitt-decision-provenance-01"/></reference><reference anchor="OAUTH-CHARTER" target="https://datatracker.ietf.org/doc/charter-ietf-oauth/06/"><front><title>Web Authorization Protocol (oauth) charter, revision 06</title><author><organization>IETF</organization></author><date day="4" month="June" year="2026"/></front></reference><reference anchor="DPS-AB" target="https://github.com/decision-provenance-standard/standard/blob/1f7dd40d7ad30783013228ca4e060ef15c29a2bc/extensions/action-binding/README.md"><front><title>Decision Provenance Standard: action binding extension, "The verifier and its report"</title><author><organization>Decision Provenance Standard</organization></author><date day="10" month="November" year="2026"/></front><refcontent>commit 1f7dd40d7ad30783013228ca4e060ef15c29a2bc (pull request 108)</refcontent></reference><reference anchor="RFC9942-EID9316" target="https://www.rfc-editor.org/errata/eid9316"><front><title>RFC Errata Report 9316, RFC 9942</title><author><organization>RFC Editor</organization></author><date month="November" year="2026"/></front></reference><reference anchor="MOLTRUST-RUN" target="https://github.com/MoltyCel/reproduction-runs/tree/run-20261111-verdict-record-02/verdict-record-02-d302e24d"><front><title>An independent checker for draft-wright-verdict-record-02, run against the published test vectors</title><author fullname="Lars Kersten Kroehl" initials="L. K." surname="Kroehl"><organization>MolTrust</organization></author><date day="11" month="November" year="2026"/></front><refcontent>tag run-20261111-verdict-record-02, commit 43b59faf686b963668b5f906da29317885e35d45</refcontent></reference><reference anchor="DOYLE79"><front><title>A Truth Maintenance System</title><author fullname="Jon Doyle" initials="J." surname="Doyle"/><date year="1979"/></front><refcontent>Artificial Intelligence, vol. 12, no. 3, pp. 231-272</refcontent></reference><reference anchor="PROOFBUNDLE-DR" target="https://github.com/b7n0de/proofbundle/blob/v6.4.0/docs/predicates/decision-receipt.md">
+          <front>
+            <title>Decision Receipt predicate decision-receipt/v0.1</title>
+            <author>
+              <organization>b7n0de</organization>
+            </author>
+            <date year="2026" month="July"/>
+          </front>
+        </reference>
+      </references>
+    </references>
+    <section anchor="examples">
+      <name>Examples</name>
+    <section anchor="example">
+      <name>A Model Decision</name>
+      <t>The record below is a decision by a model on a claim carried by another record. Its rule is <tt>judgement</tt>, so a checker re-runs no rule; it holds both evidence items, verifies each by its own format, and reports the state. Long lines are folded for display as described in <xref target="RFC8792"/>; the record itself has no whitespace and no line breaks.</t>
+      <t>The claim record cited by both <tt>body.claim.ref</tt> and the first evidence entry is these bytes:</t>
+      <!-- gen:a1-claim --><artwork type="ascii-art">
+=============== NOTE: '\' line wrapping per RFC 8792 ================
+
+{"made_by":"builder.example","statement":"Release 2.1 of example-ser\
+vice passed its acceptance suite."}
+</artwork><!-- /gen:a1-claim -->
+      <t>The second evidence item is a Signed Evaluation Receipt: the receipt of test vector P1 in Appendix A.2.1 of <xref target="I-D.gruszka-signed-evaluation-receipts"/>, signed with the issuer test key published there. Following <xref target="formats"/>, its digest is taken over the whole receipt, signature included, and not over its payload. The receipt is these <!-- gen:a1-receipt-size -->871 bytes<!-- /gen:a1-receipt-size -->:</t>
+      <!-- gen:a1-receipt --><artwork type="ascii-art">
+=============== NOTE: '\' line wrapping per RFC 8792 ================
+
+{"payload_b64":"eyJjb21taXRfYWxnIjoic2hhMjU2LXNhbHRlZC12MSIsImNvbXBh\
+cmF0b3IiOiI+PSIsImRhdGFzZXRfaWRfY29tbWl0Ijoic2hhMjU2OmEyMWJhNGQ5NmM4\
+MDNkNDI2M2RkM2QyMTYxYmMwMzlhMzBmNDQ2MmJkNTk0NzBlMzFiYTVhOWFiMGE5YjNi\
+NjMiLCJtZXRyaWMiOiJhY2N1cmFjeSIsIm1vZGVsX2lkX2NvbW1pdCI6InNoYTI1Njo5\
+MDRkZTQyNTYyZjlhMTk2NTFlMTllYjdhYjE2NWU0ZmZlMTE0Y2U1YTJmOThlNTdkYTU4\
+Mzg5NTk2ODRmYjBmIiwibiI6MTgwMCwicGFzc2VkIjp0cnVlLCJzY2hlbWEiOiJodHRw\
+czovL3NpZ25lZC1ldmlkZW5jZS5vcmcvZXZhbC1yZWNlaXB0L3YxIiwic2NvcmUiOiIw\
+LjgzNCIsInN1aXRlIjoiYWNtZS1zYWZldHktc3VpdGUiLCJzdWl0ZV92ZXJzaW9uIjoi\
+MS4yLjAiLCJ0aHJlc2hvbGQiOiIwLjgwMCIsInRpbWVzdGFtcCI6IjIwMjYtMTAtMDJU\
+MDA6MDA6MDBaIn0=","schema":"application/vnd.signed-evidence.eval-rec\
+eipt+json","signature":{"alg":"ed25519","key":"x7ppA99DtumHO/Au0M/gu\
+mSK8IwCzNwPiID92BSFbak=","sig":"CBGtN269FOhPSr5xe0zlJGSBNBzGinEz8i01\
+fM61+JNaJPdnZy1HboYi4emhm8KZqPU3ysTmrmCExSvSxoczBA=="}}
+</artwork><!-- /gen:a1-receipt -->
+      <t>The verdict record, with whitespace added for display:</t>
+      <!-- gen:a1-record --><sourcecode type="json">
+=============== NOTE: '\' line wrapping per RFC 8792 ================
+
+{
+  "act_time": "2026-10-23T10:00:00.000000Z",
+  "actor": {
+    "id": "checker-7",
+    "model": "example-model",
+    "model_version": "1",
+    "type": "system"
+  },
+  "body": {
+    "claim": {
+      "ref": {
+        "format": "application/json",
+        "sha256": "f4747f1fa1ad63eaad90e41b587794f8f5c82f9215b9a8e23\
+a6c204edabc7d48"
+      }
+    }
+  },
+  "check": {
+    "result": "supported",
+    "rule": "judgement"
+  },
+  "evidence": [
+    {
+      "format": "application/json",
+      "sha256": "f4747f1fa1ad63eaad90e41b587794f8f5c82f9215b9a8e23a6\
+c204edabc7d48"
+    },
+    {
+      "format": "https://datatracker.ietf.org/doc/draft-gruszka-sign\
+ed-evaluation-receipts/",
+      "sha256": "02036d1f57509858330383755ec16c532bdc58b0f2d94946448\
+8d57abc9f95e7"
+    }
+  ],
+  "key": "verdict-0001",
+  "kind": "model-decision",
+  "supersedes": null,
+  "v": "verdict-record/1",
+  "version": 1,
+  "writer": "verifier.example"
+}
+</sourcecode><!-- /gen:a1-record -->
+      <t>Its digest, over its canonical bytes, is:</t>
+      <!-- gen:a1-digest --><artwork type="ascii-art">
+f377a1452680e5b3bc46610dc9a1bbcaba2bed9a5714ba683e97c55b35044e44
+</artwork><!-- /gen:a1-digest -->
+    </section>
+    <section anchor="example-hops">
+      <name>A Rule Re-run on Cited Delegation Records</name>
+      <t>This record checks two delegation hop records from <xref target="I-D.durga-agenttrust-trace-verification"/>, contributed by that document's author.</t><t>Its rule, named urn:example:verdict-record:rule:hop-continuity-attenuation:v1 for this example, applies items 2 and 3 of Section 5 of that document and not the other checks of that section. It takes exactly four inputs: parent_hash and parent_digest, which are strings, and parent_scopes and child_scopes, which are arrays of strings. Its result is "attenuated_and_linked" when parent_hash equals parent_digest and every member of child_scopes is a member of parent_scopes, and "not_attenuated_or_not_linked" otherwise. Its inputs are compared as follows: strings are equal when they have the same sequence of code points; each scope string is compared whole, as one atom, and the order of the arrays and any repeated member make no difference. A scope present in parent_scopes and absent from child_scopes is taken to mean that the child does not hold it: the rule reads every scope as a grant and none as a limit. Of the three meanings <xref target="steps"/> names, this is a declared default: an absent scope is not held. The result speaks only to whether the child hop names the parent by its digest and holds no scope the parent does not; it says nothing about whether the delegation was appropriate. Here parent_digest is the digest of the cited bytes, which equals that document's SHA256(JCS(hop)) only when the item is already in JCS form, as these are. Each input is bound to an evidence item, so <tt>body</tt> holds only the claim, and a checker that reads inputs from evidence only (<xref target="policy"/>) can re-run the rule.</t>
+      <t>The parent hop, evidence item 0:</t>
+      <!-- gen:a2-parent --><artwork type="ascii-art">
+=============== NOTE: '\' line wrapping per RFC 8792 ================
+
+{"expires_at":1793463600,"granted_scopes":["mcp:tool:erp.ledger.read\
+","mcp:max_rows:100"],"issued_at":1793460000}
+</artwork><!-- /gen:a2-parent -->
+      <t>The child hop, evidence item 1:</t>
+      <!-- gen:a2-child --><artwork type="ascii-art">
+=============== NOTE: '\' line wrapping per RFC 8792 ================
+
+{"expires_at":1793463600,"granted_scopes":["mcp:tool:erp.ledger.read\
+"],"issued_at":1793460000,"parent_record_hash":"1336337e88adc67853b8\
+0b4998363210dc5c0797cc7b7c722128cecc56a38c14"}
+</artwork><!-- /gen:a2-child -->
+      <t>The verdict record, with whitespace added for display:</t>
+      <!-- gen:a2-record --><sourcecode type="json">
+=============== NOTE: '\' line wrapping per RFC 8792 ================
+
+{
+  "act_time": "2026-10-31T18:00:00.000000Z",
+  "actor": {
+    "id": "agenttrust-trace-checker",
+    "model": "none",
+    "model_version": "0",
+    "type": "system"
+  },
+  "body": {
+    "claim": {
+      "text": "hop[1] preserves SHA-256 parent_record_hash continuit\
+y and monotonic scope attenuation from hop[0]"
+    }
+  },
+  "check": {
+    "inputs": {
+      "child_scopes": {
+        "evidence": 1,
+        "pointer": "/granted_scopes"
+      },
+      "parent_digest": {
+        "evidence": 0
+      },
+      "parent_hash": {
+        "evidence": 1,
+        "pointer": "/parent_record_hash"
+      },
+      "parent_scopes": {
+        "evidence": 0,
+        "pointer": "/granted_scopes"
+      }
+    },
+    "result": "attenuated_and_linked",
+    "rule": "urn:example:verdict-record:rule:hop-continuity-attenuat\
+ion:v1"
+  },
+  "evidence": [
+    {
+      "format": "https://datatracker.ietf.org/doc/draft-durga-agentt\
+rust-trace-verification/",
+      "sha256": "1336337e88adc67853b80b4998363210dc5c0797cc7b7c72212\
+8cecc56a38c14"
+    },
+    {
+      "format": "https://datatracker.ietf.org/doc/draft-durga-agentt\
+rust-trace-verification/",
+      "sha256": "8886795d4403b5cd8820eb813ee0724f1d6d5d383124364b09c\
+dc5020639e00c"
+    }
+  ],
+  "key": "agenttrust/trace/hop-1",
+  "kind": "check-run",
+  "supersedes": null,
+  "v": "verdict-record/1",
+  "version": 1,
+  "writer": "agenttrust-reference-verifier"
+}
+</sourcecode><!-- /gen:a2-record -->
+      <t>Its digest, over its canonical bytes, is:</t>
+      <!-- gen:a2-digest --><artwork type="ascii-art">
+62017940a8ddddd5ddd7ff46c8ff2a6ce79dfcccb775d767b8dff8db0ebe19ed
+</artwork><!-- /gen:a2-digest -->
