@@ -81,6 +81,11 @@ DRAFT_ELSEWHERE = {
 }
 
 
+# git is asked about the repository given, never about one an inherited variable points at: a GIT_INDEX_FILE left
+# in the environment by another repository's tooling made ls-files list that repository's files (28 Nov 2026).
+GIT_ENV = {k: v for k, v in os.environ.items()
+           if k not in ("GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR")}
+
 # Files that a tracked script writes from a fixed source, refusing any bytes but the pinned ones: file -> script.
 # Such a file counts as present when its script is tracked. (The gate this repository's commits pass through
 # cannot read a file the size of a draft's XML, so the posted bytes are fetched, not kept.)
@@ -92,7 +97,7 @@ FETCHED = {
 def _tree_files(root):
     """The files git tracks (the index, so a staged file counts and an untracked one does not), plus each FETCHED
     file whose script is tracked. Outside a git checkout: the files on disk."""
-    r = subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True)
+    r = subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True, env=GIT_ENV)
     if r.returncode == 0:
         out = {f for f in r.stdout.decode("utf-8").split("\0") if f}
         out |= {f for f, script in FETCHED.items() if script in out}
@@ -158,7 +163,7 @@ def repo_problems(root=HERE):
 
 
 def _git(*a, root=HERE):
-    return subprocess.run(["git", "-C", root] + list(a), capture_output=True, text=True)
+    return subprocess.run(["git", "-C", root] + list(a), capture_output=True, text=True, env=GIT_ENV)
 
 
 def _ref_ok(ref, root=HERE):
