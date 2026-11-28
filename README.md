@@ -4,8 +4,8 @@ These vectors test the parsing rules (Sections 2.1–2.3) and the check (Section
 draft-wright-verdict-record-03. The reference checker, `vrcheck.py`, implements -03.
 
 **Fixed points.** The vectors as they stood when -03 was posted are at the tag `draft-wright-verdict-record-03`
-(commit a867a23); `python3 drafts/fetch_03.py` writes the -03 XML as posted, `drafts/draft-wright-verdict-record-03.xml`,
-and checks its SHA-256. Main follows the -04 working
+(commit a867a23); the -03 XML as posted is `drafts/draft-wright-verdict-record-03.xml`, and
+`python3 drafts/fetch_03.py` fetches it again and checks its SHA-256. Main follows the -04 working
 copy, which is not posted ("Changes for draft-wright-verdict-record-04", below).
  Each duty -02 gave a checker
 carries an id and the line of the published -02 text it comes from, and `DUTIES.md` lists every duty with the vectors
@@ -144,7 +144,7 @@ digest from the bytes it holds and holds the rule under that one name only. Ever
     python3 proposals/run.py            # the proposal cases (proposals/README.md)
     python3 blind-checker.py . .        # the -01 blind checker, a01-f01 only
 
-With the -03 XML as posted (`drafts/draft-wright-verdict-record-03.xml`, written by `drafts/fetch_03.py`), check the vectors of -03 at their tag; see
+With the -03 XML as posted (`drafts/draft-wright-verdict-record-03.xml`), check the vectors of -03 at their tag; see
 `drafts/README.md`. On main, that file reports as NOT IN DRAFT each sentence that -04 adds.
 
 The generators do not rebuild the tree from nothing, as of 28 Nov 2026: `gen03.py` post-processes every vector file
@@ -245,8 +245,8 @@ Added on 28 Nov 2026 (`gen05.py`). Each new vector fails `run_all.py --draft` un
   implementation as what ran. g53 names another build, and the checker holds none under that name: held.
 - **No pointer without its target** (`check_pointers.py`, run by `run_all.py`). It found three files that -03 or this
   repository named, in six places, and that the repository never held. They are now here: `related-work.md` (named by -03 Section 8), the -03 XML
-  (named by Running, `run_all.py` and `proposals/`; written by `drafts/fetch_03.py` from the IETF archive, checked
-  by SHA-256), and `tools/appendix_gen.py` (named by `gen.py`).
+  (named by Running, `run_all.py` and `proposals/`; kept as posted, and `drafts/fetch_03.py` fetches it again from
+  the IETF archive and checks it by SHA-256), and `tools/appendix_gen.py` (named by `gen.py`).
 - **The Receipts of the four statements with kid**, registered at sebbi.pro on 28 Nov 2026, with the commands that
   checked them and their raw output: `examples/scitt-profile/sebbi-2026-11-28/`.
 

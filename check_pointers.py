@@ -87,11 +87,8 @@ GIT_ENV = {k: v for k, v in os.environ.items()
            if k not in ("GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR")}
 
 # Files that a tracked script writes from a fixed source, refusing any bytes but the pinned ones: file -> script.
-# Such a file counts as present when its script is tracked. (The gate this repository's commits pass through
-# cannot read a file the size of a draft's XML, so the posted bytes are fetched, not kept.)
-FETCHED = {
-    "drafts/draft-wright-verdict-record-03.xml": "drafts/fetch_03.py",
-}
+# Such a file counts as present when its script is tracked. None now: the -03 XML is kept as posted.
+FETCHED = {}
 
 
 def _tree_files(root):

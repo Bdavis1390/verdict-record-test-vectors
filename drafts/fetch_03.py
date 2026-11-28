@@ -2,8 +2,8 @@
 
     python3 drafts/fetch_03.py
 
-It writes the file only if its size and SHA-256 are those pinned below, the bytes posted on 25 Nov 2026. A copy is
-not kept in this repository because the gate its author's commits pass through cannot read a file of this size.
+It writes the file only if its size and SHA-256 are those pinned below, the bytes posted on 25 Nov 2026. The
+repository also keeps a copy; this script lets a reader confirm that copy against the IETF archive.
 """
 import hashlib
 import os
