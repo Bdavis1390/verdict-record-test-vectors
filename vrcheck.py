@@ -316,6 +316,17 @@ def member_errors(r):
                 errs.append("Section 2.1: supersedes is not hex in the form Section 2.1 states")
             elif not is_hex64(sup):
                 errs.append("Section 2.2: supersedes is not the digest of the previous version")
+    ev = r.get("evidence")
+    if isinstance(ev, list):
+        # -03/-04 Section 2.1: "A rule of form that this section states and Section 2.2 applies to a member, such as
+        # the form of a time or of hex, is a rule of this section." An evidence entry's sha256 that is a string but
+        # not hex as Section 2.1 writes it breaks 2.1, and 2.1 has no exception for evidence: the record is refused
+        # before any step (c03, 28 Nov 2026; until then this checker sent it to step 2, as the -02 reading did).
+        # Anything else wrong with an entry (another type, hex of another length, a member more or less) breaks
+        # Section 2.2 inside evidence, which step 2 reads.
+        for i, e in enumerate(ev):
+            if isinstance(e, dict) and isinstance(e.get("sha256"), str) and not is_hex_form(e["sha256"]):
+                errs.append("Section 2.1: evidence[%d].sha256 is not hex in the form Section 2.1 states" % i)
     if "writer" in r and not (isinstance(r["writer"], str) and r["writer"] != ""):  # D11, -02 lines 256-257
         errs.append("Section 2.2: writer is not a non-empty string")
     if "actor" in r:                                                              # D11, -02 lines 259-261
@@ -664,6 +675,13 @@ def step3(r, c, ev, relied, ctx, body_read):
         got = rule.rerun(values, ctx)
     except Exception as x:  # READING (O-7): a held rule that cannot be run on resolved inputs leaves step 3 NOT RUN.
         return "NOT RUN", "the held rule could not be re-run: %s: %s" % (type(x).__name__, x), None
+    # -04 Section 1.3: "The checker's report names which of the two it ran": the specification (code this checker's
+    # author wrote from the rule's specification) or a released implementation the rule name binds. A held module
+    # says which in RAN; one that does not say is reported as such, never guessed.
+    ran = {"rule": c["rule"], "ran": getattr(rule, "RAN", "not stated by the held module")}
+    if getattr(rule, "IMPLEMENTATION", None):
+        ran["implementation"] = rule.IMPLEMENTATION
+    ctx["rule_ran"] = ran     # a cited record is checked with a copy of ctx (step 2), so this is this record's rule
     if not json_equal(got, c["result"]):                              # D34; -03 4.3: compared as JSON values
         return "FAIL", "the re-run gave %s, the record states %s" % (
             json.dumps(got, ensure_ascii=False), json.dumps(c["result"], ensure_ascii=False)), got
@@ -733,6 +751,8 @@ def run(record_bytes, policy, upper_time_bound, items, held, anchors=None, conta
         pass
     if ctx.get("rule_detail"):
         out["rule_detail"] = ctx["rule_detail"]
+    if ctx.get("rule_ran"):
+        out["rule_ran"] = ctx["rule_ran"]                          # -04 Section 1.3: which of the two it ran
     if not pol["evidence_only"]:
         out["body_inputs_read"] = rep["body_inputs_read"]             # D38, -02 lines 438-439
     else:

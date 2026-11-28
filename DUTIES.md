@@ -26,7 +26,7 @@ I-n: README, "Open points").
 | D09 | 229-231 | the digest is SHA-256 of the exact bytes, in hex | met | met | f01 (A.1 digest), h01 (A.2 digests) |
 | D10 | 235-238 | exactly the listed members; v, kind, key, version, writer, body present | met | met | a13, a14 |
 | D11 | 240-264, 304-306 | each member's value: v, kind, key, version, supersedes, writer, actor, act_time, body | not met | met | g20-g26, g29 |
-| D12 | 266-269 | an evidence entry has exactly sha256 and format | met | met | c02, c03 |
+| D12 | 266-269 | an evidence entry has exactly sha256 and format | met | met | c02, c23 (c03 is refused by Section 2.1 from 28 Nov 2026) |
 | D13 | 271-273 | check has exactly rule, inputs (optional) and result | met, no vector (I-14) | met | g27 |
 | D14 | 285-293 | each input is a member name of body, or {evidence, pointer?} and no other member | not met | met | g01, g08, h01 |
 | D15 | 294-295 | a binding with no pointer is the digest of the item held | not met | met | g02, h01 |
