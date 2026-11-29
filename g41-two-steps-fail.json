@@ -22,14 +22,14 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "refused",
-    "steps": {
-      "1": "FAIL",
-      "2": "PASS",
-      "3": "FAIL"
-    },
-    "named": "FAIL at step 1"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "b181b7c2311e447757fcec026ecce7ae221df920b3c5e96ad3620d9a11badc7a"
   },
   "decided_by": "the check FAILs at the first step that FAILed"
 }

@@ -22,14 +22,14 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "refused",
-    "steps": {
-      "1": "PASS",
-      "2": "FAIL",
-      "3": "PASS"
-    },
-    "named": "FAIL at step 2"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "30b269a8c9c2419b86885631a19fa55996ba0e693b0fbaf09f0f93cab4ed8d7b"
   },
   "decided_by": "other than in evidence and check"
 }

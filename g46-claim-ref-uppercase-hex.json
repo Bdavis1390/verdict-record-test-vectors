@@ -22,11 +22,14 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "refused",
-    "steps": null,
-    "no_step_runs": true,
-    "named": "Section 2.1"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "8f57262d5bfa5adf64db57d3742793903f134f4c83fa3b0fb39a64e26de5e964"
   },
   "decided_by": "Where a record breaks rules of more than one of the three sections, the refusal is named by the first of them in that order."
 }

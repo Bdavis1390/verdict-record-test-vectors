@@ -28,8 +28,12 @@
   "inputs_from_evidence_only": true
  },
  "upper_time_bound": "2026-11-26T22:00:00.000000Z",
- "expected": {
-  "state": "released"
+ "answer_commitment": {
+  "method": "vectors-answer-commitment/1",
+  "fields": [
+   "state"
+  ],
+  "sha256": "3aad5db7077d56f60cdf055a3372f477f8dc72b0532b0bb1b055415de541609b"
  },
  "hold": [
   "../examples/mckenna-tier2-v2/held/mckenna_v2_formats.py",

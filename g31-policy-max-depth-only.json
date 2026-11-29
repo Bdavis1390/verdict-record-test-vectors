@@ -22,10 +22,13 @@
     "max_depth": 2
   },
   "policy_sha256": "80267d6ab05515d7b4270d376b60cd574857e074dc8260591b70f5e2764b02cc",
-  "expected": {
-    "state": "no verdict",
-    "steps": null,
-    "named": null
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named"
+    ],
+    "sha256": "e623ae9f61faf409787a266af33198095dd7bdc030a5d0127145379b672e25c6"
   },
   "decided_by": "A policy that is not a JSON object, that lacks one of the first three members, or that states any of these four members in a form other than these, is invalid"
 }

@@ -22,14 +22,14 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "released",
-    "steps": {
-      "1": "PASS",
-      "2": "PASS",
-      "3": "PASS"
-    },
-    "named": "PASS"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "10dbb9588a34d3c0e09d9a9fd3d018a02dd2a5f8737b12fbcbb55304dc158031"
   },
   "credit": "Alex Konviser; Thomas Meister",
   "decided_by": "optional, an object that states where and how the result was obtained"

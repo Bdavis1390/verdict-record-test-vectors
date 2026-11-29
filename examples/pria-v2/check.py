@@ -13,13 +13,24 @@ import base64, glob, json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
 import vrcheck as V  # noqa: E402
+# From 30 Nov 2026 a case publishes its answer only as a commitment (README, "Answers as commitments"). The plain
+# answer is in the reveal file Sencor publishes after a run: give it with --reveal <file>. Without it, "expected" reads
+# "sealed" and no case is compared.
+REVEAL = (json.load(open(sys.argv[sys.argv.index("--reveal") + 1], encoding="utf-8"))["cases"]
+          if "--reveal" in sys.argv else None)
+
+
+def EXPECTED(v):
+    return "sealed" if REVEAL is None else REVEAL[v["name"]]["plain"]["expected"]["state"]
+
+
 
 ours = {}
 for p in sorted(glob.glob(os.path.join(HERE, "cases", "*.json"))):
     v = json.load(open(p))
     rep = V.run_vector(v)
     rec = json.loads(base64.b64decode(v["record_b64"]))
-    ours[v["name"]] = (v["material"], v["expected"]["state"], rep["state"], rep.get("steps"), rec["check"]["result"])
+    ours[v["name"]] = (v["material"], EXPECTED(v), rep["state"], rep.get("steps"), rec["check"]["result"])
 theirs = {}
 if "--laurent" in sys.argv:
     a = sys.argv[sys.argv.index("--laurent") + 1]
@@ -34,7 +45,7 @@ for name, (mat, exp, got, steps, stated) in ours.items():
     t = theirs.get(name)
     agree = None if mat == "built" or t is None else (t == stated and got == "released")
     rows.append((name, mat, exp, got, steps, stated, t, agree))
-    if agree is False or (mat == "real" and got != exp):
+    if agree is False or (mat == "real" and exp != "sealed" and got != exp):
         dis.append(name)
 print("DISAGREEMENTS:", dis or "none")
 for r in rows:

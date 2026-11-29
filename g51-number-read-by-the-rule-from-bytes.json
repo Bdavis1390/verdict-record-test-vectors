@@ -22,15 +22,15 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "released",
-    "steps": {
-      "1": "PASS",
-      "2": "PASS",
-      "3": "PASS"
-    },
-    "named": "PASS",
-    "rule_ran": "specification"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps",
+      "rule_ran"
+    ],
+    "sha256": "ae4ead31618711f22040e3fdd2fe6ba17ee1880fcdcda1691f90faebc1165df6"
   },
   "decided_by": "The rule then reads the held bytes itself, by the rules its specification states."
 }

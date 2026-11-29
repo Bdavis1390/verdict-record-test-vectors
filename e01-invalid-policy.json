@@ -20,10 +20,13 @@
     "citation_depth": -1
   },
   "policy_sha256": "d9c20f3d615f6658d22e388b041ee54c187ae3586145c31d26e09eb9626269ab",
-  "expected": {
-    "state": "no verdict",
-    "steps": null,
-    "named": null
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named"
+    ],
+    "sha256": "140b2230af8413420285e95b592c9117301ea667f4a5015b5bc488c501919419"
   },
   "depends_on_interpretation": "I-8",
   "decided_by": "An integer of 0 or more: the depth of citation the checker follows"

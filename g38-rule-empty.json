@@ -22,14 +22,14 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "refused",
-    "steps": {
-      "1": "FAIL",
-      "2": "PASS",
-      "3": "NOT RUN"
-    },
-    "named": "FAIL at step 1"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "6716d92439ccafdfa1ba8ecd8e3f8c9abc9e32b91da2dd8564f231210325e83c"
   },
   "decided_by": "If check does not name a rule and give a result, step 3 is NOT RUN."
 }

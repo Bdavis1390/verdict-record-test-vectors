@@ -23,15 +23,15 @@
     "citation_depth": 0
   },
   "policy_sha256": "ab90d05a89248e51b490c3b4de04a912e59fa6a39bd6fc94a0caadcde07a4512",
-  "expected": {
-    "state": "released",
-    "steps": {
-      "1": "PASS",
-      "2": "PASS",
-      "3": "PASS"
-    },
-    "policy_members_not_used": [],
-    "named": "PASS"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps",
+      "policy_members_not_used"
+    ],
+    "sha256": "84913122efe49cd746c1b2873078661437803e3b2b6a77e570f9e052130952b7"
   },
   "decided_by": "An integer of 0 or more: the depth of citation the checker follows"
 }

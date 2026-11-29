@@ -22,15 +22,15 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "released",
-    "steps": {
-      "1": "PASS",
-      "2": "PASS",
-      "3": "PASS"
-    },
-    "named": "PASS",
-    "rule_ran": "specification"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps",
+      "rule_ran"
+    ],
+    "sha256": "3f0d8d0adc41498dba94ef5393af3fa972d22419d6d5768d2e0aa6ba09487f03"
   },
   "decided_by": "A rule specification MUST state how the rule reads a number in an input."
 }

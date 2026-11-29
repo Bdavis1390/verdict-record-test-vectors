@@ -22,11 +22,14 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "refused",
-    "steps": null,
-    "no_step_runs": true,
-    "named": "Section 2.1"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "484e0c85b4edefab614a87d82cd59b4780e3d84f0c295347abc5d468ab188be0"
   },
   "decided_by": "names a day that exists in the Gregorian calendar and a second from 00 to 59"
 }

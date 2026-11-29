@@ -9,6 +9,17 @@ import glob, json, os, re, sys, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
 import vrcheck as V  # noqa: E402
+# From 30 Nov 2026 a case publishes its answer only as a commitment (README, "Answers as commitments"). The plain
+# answer is in the reveal file Sencor publishes after a run: give it with --reveal <file>. Without it, "expected" reads
+# "sealed" and no case is compared.
+REVEAL = (json.load(open(sys.argv[sys.argv.index("--reveal") + 1], encoding="utf-8"))["cases"]
+          if "--reveal" in sys.argv else None)
+
+
+def EXPECTED(v):
+    return "sealed" if REVEAL is None else REVEAL[v["name"]]["plain"]["expected"]["state"]
+
+
 URL = "https://www.ietf.org/archive/id/draft-mckenna-webbotauth-collection-attestation-03.txt"
 text = None
 if "--draft" in sys.argv:
@@ -23,10 +34,10 @@ paths = sorted(glob.glob(os.path.join(HERE, "cases", "*.json")))
 for p in paths:
     v = json.load(open(p))
     st = V.run_vector(v)["state"]
-    ok += st == v["expected"]["state"]
+    ok += st == EXPECTED(v)
     infound = None if text is None else (re.sub(r"\s+", " ", v["decided_by"]) in text)
     found += bool(infound)
-    print("%-40s expected %-8s checker %-8s decided_by in her -03: %s" % (v["name"], v["expected"]["state"], st,
+    print("%-40s expected %-8s checker %-8s decided_by in her -03: %s" % (v["name"], EXPECTED(v), st,
           "not checked" if infound is None else ("yes" if infound else "NO")))
 print("checker agrees with expected: %d of %d; decided_by sentences found in her -03: %s" % (
     ok, len(paths), "not checked" if text is None else "%d of %d" % (found, len(paths))))

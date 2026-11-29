@@ -25,24 +25,13 @@
     "citation_depth": 2
   },
   "policy_sha256": "8d5b558e3aee9d0c2eaeb5cbb55edfb17c6bbb321298aa19ce7a33a7b452366b",
-  "expected_under_03": {
-    "state": "held",
-    "steps": {
-      "1": "PASS",
-      "2": "NOT RUN",
-      "3": "PASS"
-    },
-    "rests_on": "-03 Sections 2.1 (no salted digest), 4.3 step 2 (the policy does not list the format), 4.5. Unchanged from -02.",
-    "decided_by": "This document defines no salted or hiding form of digest."
-  },
-  "expected_under_02": {
-    "state": "held",
-    "steps": {
-      "1": "PASS",
-      "2": "NOT RUN",
-      "3": "PASS"
-    },
-    "rests_on": "Sections 2.1 (no salted digest), 4.3 step 2, 4.5"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "steps"
+    ],
+    "sha256": "740b59eadf1dd47316e6cfd87aedc027a8b4a8e2f486909cd451695f749516b8"
   },
   "proposed": "Same state for a checker without the salt, by design: the core digest rule is unchanged and -02's 'no salted or hiding form of digest' stays true of the core. A checker that holds the salt and lists the format can verify the commitment and release the record. The salt, and anything a fingerprint of personal data counts as, stays with the controller.",
   "status": "PROPOSAL: not draft text. For discussion at IETF 127."

@@ -22,11 +22,14 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "refused",
-    "steps": null,
-    "named": "Section 2.1",
-    "no_step_runs": true
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "0a7f2e810162376461316678edb4ddf76fc3836543b01814f3efe7e75dcc4bde"
   },
   "credit": "Alex Konviser (asked for the vectors); Xinghua Zhao (measured the ordering)",
   "decided_by": "A member name that holds a character outside ASCII (U+0000 to U+007F), at any depth, breaks this section."

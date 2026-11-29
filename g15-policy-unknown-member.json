@@ -26,17 +26,15 @@
     "max_evidence_age_seconds": 3600
   },
   "policy_sha256": "919a007cbd534fda5e1adaed470a806bf3811967b26218020577e513dcfa7eb8",
-  "expected": {
-    "state": "released",
-    "steps": {
-      "1": "PASS",
-      "2": "PASS",
-      "3": "PASS"
-    },
-    "policy_members_not_used": [
-      "max_evidence_age_seconds"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps",
+      "policy_members_not_used"
     ],
-    "named": "PASS"
+    "sha256": "95905babca72c05ae16e8f8293f99d76b84c9cafe9deef08da922f20d74bc43b"
   },
   "decided_by": "A policy member that this document does not define does not make the policy invalid."
 }

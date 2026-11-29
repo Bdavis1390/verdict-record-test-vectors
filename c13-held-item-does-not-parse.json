@@ -18,14 +18,14 @@
     "citation_depth": 0
   },
   "policy_sha256": "6bbe612fd58ca266195a47a4febdf63d285b34f4dde679dc8823f9a76d8ce5a6",
-  "expected": {
-    "state": "refused",
-    "steps": {
-      "1": "PASS",
-      "2": "FAIL",
-      "3": "PASS"
-    },
-    "named": "FAIL at step 2"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "f63cb1fc85bcfb1305f1c57ae33eb7c95be88605373e1f6c57d03d1052127da5"
   },
   "hold": [
     "appendix_a2_hops_parse_only.py"

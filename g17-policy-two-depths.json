@@ -26,17 +26,15 @@
     "max_depth": 2
   },
   "policy_sha256": "2145e8bec53bd432b54b3ff53806ddbe4e3aa1d311cb42a94691f258e5e9d4d4",
-  "expected": {
-    "state": "released",
-    "steps": {
-      "1": "PASS",
-      "2": "PASS",
-      "3": "PASS"
-    },
-    "policy_members_not_used": [
-      "max_depth"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps",
+      "policy_members_not_used"
     ],
-    "named": "PASS"
+    "sha256": "d0f07a4ac2d01be508dab984c84a3495ea248ba1ab61dd86384c9c0ed3ddc0f2"
   },
   "decided_by": "A policy member that this document does not define does not make the policy invalid."
 }

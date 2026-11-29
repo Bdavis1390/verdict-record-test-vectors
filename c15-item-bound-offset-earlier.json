@@ -23,14 +23,14 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "released",
-    "steps": {
-      "1": "PASS",
-      "2": "PASS",
-      "3": "PASS"
-    },
-    "named": "PASS"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "bb312acebf32e61ad65291040c9cc5c4013132e6d9206b42bc606b4907d1a2c8"
   },
   "credit": "Brandon Ray Davis, WS-IETF-VR-002",
   "decided_by": "The two bounds are compared as the instants they name, never as text."

@@ -25,24 +25,13 @@
     "citation_depth": 2
   },
   "policy_sha256": "8d5b558e3aee9d0c2eaeb5cbb55edfb17c6bbb321298aa19ce7a33a7b452366b",
-  "expected_under_03": {
-    "state": "released",
-    "steps": {
-      "1": "PASS",
-      "2": "PASS",
-      "3": "PASS"
-    },
-    "rests_on": "-03 Sections 2.2 (actor), 4.2, 4.3 step 3 (judgement). Unchanged from -02.",
-    "decided_by": "It MUST NOT make a step PASS that would otherwise not pass."
-  },
-  "expected_under_02": {
-    "state": "released",
-    "steps": {
-      "1": "PASS",
-      "2": "PASS",
-      "3": "PASS"
-    },
-    "rests_on": "Sections 2.2 (actor), 4.2 (a statement by the issuer alone can be reported but cannot make a step pass)"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "steps"
+    ],
+    "sha256": "c5bba9d051fa3589a93e1f964c2d7bea1f3b89d6e83dc78d55c13a16310b6eb6"
   },
   "proposed": "Same state. The report adds: model binding 'declared' -- the writer's statement only, nothing attached shows it. The record carries no new member; the strength is derived by the checker.",
   "status": "PROPOSAL: not draft text. For discussion at IETF 127."

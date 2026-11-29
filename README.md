@@ -11,6 +11,52 @@ copy, which is not posted ("Changes for draft-wright-verdict-record-04", below).
 carries an id and the line of the published -02 text it comes from, and `DUTIES.md` lists every duty with the vectors
 that show it; what -03 changed is marked "-03" at the line of `vrcheck.py` that implements it.
 
+## Answers as commitments (from 30 Nov 2026)
+
+No case in this repository publishes its expected answer in plain any more. Each case carries `answer_commitment`:
+the method name, the answer's fields, and a SHA-256. The method is written out in `tools/answer_seal.py` (its
+first lines), so anyone can reproduce a commitment. In short: SHA-256 over the canonical JSON of the case name, the
+fields, the answer and a salt of 32 random bytes.
+
+The salt is not published with the case. An answer has very few possible values, so anyone can hash every one of
+them in well under a second. A hash with no salt, or with a published salt, hides nothing. Sencor keeps each salt
+until the checker has published its answers. Sencor then publishes the reveal: every salt and every plain answer.
+
+**Two kinds of case.**
+
+- **Open cases**: the vectors a01-h04, `proposals/`, and the cases of `examples/mckenna-tier2-v2/` and
+  `examples/pria-v2/`. Their plain answers are public at commit ef6be3d and earlier, in the generators, and in the
+  prose of this README. So they are NOT blind, and a commitment cannot make them blind. They carry commitments only so
+  that every case has one form. Sencor can publish their reveal at any time; it tells nobody anything new.
+- **Blind cases**: `blind/`, z001-z072. Their answers were never published in plain, and no blind case has the
+  structure of an open case. See `blind/README.md`.
+
+**A blind run, step by step.**
+
+1. Run your checker on `blind/` and write your answers in the form `tools/answer_seal.py` states.
+2. Publish your answers file, or its SHA-256, with a time that you do not control (for example, a commit to a public
+   repository).
+3. Sencor then publishes the reveal of the blind cases.
+4. Anyone runs `python3 tools/answer_seal.py verify <answers file> <reveal file>`. It exits 0 only when every
+   answer gives the published commitment.
+
+**What a matching commitment shows, and what it does not.** It shows that your answers equal the answers Sencor
+fixed before your run. It does not show that your checker was written without the reference checker: `vrcheck.py`
+is in this repository, and anyone can run it on the blind cases. Only your own account of how you worked can say that.
+
+**What changed for a checker pinned at ef6be3d.** Nothing. Commit ef6be3d and the tag `draft-wright-verdict-record-03`
+are unchanged. On main, the scripts that compared answers (`run_all.py`, `proposals/run.py`, the two
+`examples/*/check.py`) now compare only when they are given a reveal with `--reveal`. Without it, they run every
+case, check every report's duties, and compare no answer. `run_all.py` exits 1 when any case carries a plain answer.
+`proposals/results-reference-checker.json` no longer holds the reference checker's reports, because those reports
+are the answers.
+
+**Stopgap, labelled.** The generators (`gen*.py`, `proposals/gen.py`, `examples/*/build.py`) still write plain
+answers into the case files. After any generator runs, `python3 tools/answer_seal.py seal <reveal file>` must run,
+with the reveal file outside this repository, before a commit. The check in `run_all.py` refuses a commit that
+skips it. This retires when the generators write only commitments, and the generators of blind cases are held
+outside this repository (as the generator of `blind/` is now).
+
 **An independent run.** Lars Kersten Kroehl (MolTrust) wrote a checker of -02 from the -02 text and lines 1-82 of this
 README alone, committed its result on all 71 vectors before reading the reference checker, and published the run with
 its inputs pinned: https://github.com/MoltyCel/reproduction-runs/tree/run-20261111-verdict-record-02 (directory
@@ -51,6 +97,8 @@ Each vector is one JSON file at the top of this repository. Each is one JSON obj
 - `policy_sha256`: the SHA-256 of the policy in the canonical form of Section 2.1 (-02 lines 460-461).
 - `hold` (vectors from -02 on, optional): the modules under `held/` the checker must hold for this vector, beyond the
   test suite (`held/test_suite.py`).
+- `answer_commitment` (from 30 Nov 2026, in place of `expected`): the commitment to the members below. The plain
+  members are in the reveal (see "Answers as commitments").
 - `expected.state`: `released`, `held`, `refused` or `no verdict`.
 - `expected.steps`: each step's result, `PASS`, `FAIL` or `NOT RUN`. It is null where no step runs (bytes refused
   under Sections 2.1–2.3, or an invalid policy), or where two readings of the text give the same state but different
@@ -83,6 +131,18 @@ reference checker holds none of them in its code. Each is a module under `held/`
   its own text.
 
 Every report lists what was held and from where (`held`), so a rule's author can see which reading of the rule ran.
+
+## Sencor's own rule module: `held/sencor_own_decisions_v1.py`
+
+This file is the rule `urn:sencor:rule:landing-gate:1` and its five formats. Sencor's verdict records of its own
+landing decisions name this rule. Until 30 Nov 2026 it had no public home: a checker could get it only with the
+records. It is here byte for byte as it is in Sencor's workspace (SHA-256
+96a1443995af9dddbfd7d38d2f233a56cea7adae1bcb61a638a69c0dbdf4f8d4). Its own `SOURCE` text still says that it is not
+published at a public location. That text is older than this copy. It stays unchanged, because the SHA-256 of the
+bytes is what binds a record to the rule. A later version that names this location will be a new file.
+
+Hold it with `python3 vrcheck.py --hold held/sencor_own_decisions_v1.py <case file>`. Its licence is not decided:
+the Licence section below does not cover it.
 
 ## Test-only evidence formats
 
@@ -134,9 +194,13 @@ digest from the bytes it holds and holds the rule under that one name only. Ever
 
 ## Running
 
-    python3 run_all.py                  # every vector; exit 0 when all agree and every report meets D39 and D40
-    python3 run_all.py --draft <draft xml>      # also: every decided_by sentence is in the draft, and every pointer
-                                                # the draft makes into this repository resolves (check_pointers.py)
+    python3 run_all.py                  # every vector; exit 0 when every report meets D39 and D40 (no answer
+                                        # is compared: the answers are commitments, see above)
+    python3 run_all.py --reveal <reveal file> --draft <draft xml>   # with a reveal, compare each answer as before; with
+                                                # the draft, also every decided_by sentence is in the draft, and every
+                                                # pointer the draft makes into this repository resolves
+    python3 tools/answer_seal.py answers <answers file>     # the reference checker's answers, in the published form
+    python3 tools/answer_seal.py verify <answers file> <reveal file>   # every answer against its commitment
     python3 check_pointers.py                   # every file a README or a script here names exists (run_all runs it)
     python3 vrcheck.py g01-*.json       # one vector's report
     python3 gen.py; python3 gen02.py; python3 gen03.py    # regenerate (gen03 adds -03 vectors and expected.named)
@@ -147,9 +211,11 @@ digest from the bytes it holds and holds the rule under that one name only. Ever
 With the -03 XML as posted (`drafts/draft-wright-verdict-record-03.xml`), check the vectors of -03 at their tag; see
 `drafts/README.md`. On main, that file reports as NOT IN DRAFT each sentence that -04 adds.
 
-The generators do not rebuild the tree from nothing, as of 28 Nov 2026: `gen03.py` post-processes every vector file
-and stops on a19, which `gen04.py` added later. The committed vector files are the record; each generator states
-what it wrote.
+The generators rebuild the vectors from nothing: with no vector file present, `gen.py`, `gen02.py`, `gen03.py`,
+`gen04.py` and `gen05.py`, run in that order, write all 111 vectors byte for byte as they were at ef6be3d (checked
+30 Nov 2026). Run over existing vector files, `gen03.py` stops on a19, which `gen04.py` adds later. (Until 30 Nov 2026
+this paragraph said the generators do not rebuild the tree from nothing. They do, from an empty set.) The committed
+vector files are the record; each generator states what it wrote.
 
 The one chain interop case (below):
 

@@ -25,14 +25,14 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "refused",
-    "steps": {
-      "1": "PASS",
-      "2": "NOT RUN",
-      "3": "FAIL"
-    },
-    "named": "FAIL at step 3"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "1b9a852ab9769dfefe7615d5fe63de88b906bd73b0887885d35f5c9bfd3da2dc"
   },
   "decided_by": "Within step 3, a FAIL outranks a NOT RUN"
 }

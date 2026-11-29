@@ -29,24 +29,13 @@
     "citation_depth": 2
   },
   "policy_sha256": "8d5b558e3aee9d0c2eaeb5cbb55edfb17c6bbb321298aa19ce7a33a7b452366b",
-  "expected_under_03": {
-    "state": "released",
-    "steps": {
-      "1": "PASS",
-      "2": "PASS",
-      "3": "PASS"
-    },
-    "rests_on": "-03 Sections 4.1, 4.5. Unchanged from -02: no step reads the checker's clock, and no policy member sets an evidence age.",
-    "decided_by": "No step reads the checker's clock."
-  },
-  "expected_under_02": {
-    "state": "released",
-    "steps": {
-      "1": "PASS",
-      "2": "PASS",
-      "3": "PASS"
-    },
-    "rests_on": "Sections 4.1 (no step reads the checker's clock), 4.5"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "steps"
+    ],
+    "sha256": "9682b5747ac0b89936f29dc2acdad3ed366b569b7e731b9e464ed4ac1dc04326"
   },
   "proposed": "With the base policy: same state. With a policy member such as max_evidence_age (not defined in -02, so a -02 checker reads past it and gives the same state as under the base policy), step 2 would be NOT RUN for an item older than the limit, and the state held. Two checkers holding the same inputs still give the same result, because no clock is read.",
   "status": "PROPOSAL: not draft text. For discussion at IETF 127."

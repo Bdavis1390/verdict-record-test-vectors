@@ -21,14 +21,14 @@
     "citation_depth": 2
   },
   "policy_sha256": "3d33c171c4773afbac8ead8a834b69beb7dc39cebf1eff401d1c6e4617b57023",
-  "expected": {
-    "state": "held",
-    "steps": {
-      "1": "PASS",
-      "2": "NOT RUN",
-      "3": "PASS"
-    },
-    "named": "NOT RUN at step 2"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "b7dad1d27ca7d6090c15a9fe065c546b33a5a8012e26be5bfc33d493a89a4027"
   },
   "depends_on_interpretation": "I-4",
   "decided_by": "The second evidence item is a Signed Evaluation Receipt"

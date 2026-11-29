@@ -23,14 +23,14 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "refused",
-    "steps": {
-      "1": "PASS",
-      "2": "FAIL",
-      "3": "NOT RUN"
-    },
-    "named": "FAIL at step 2"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "0a8c2178aed4914c1c06ab155d6ff1a36a47b3293faed0dc61da1f32243d3c85"
   },
   "credit": "Brandon Ray Davis, WS-IETF-VR-002",
   "decided_by": "A second of 60 is a leap second, at 23:59:60 UTC only."

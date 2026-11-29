@@ -22,14 +22,14 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "refused",
-    "steps": {
-      "1": "FAIL",
-      "2": "PASS",
-      "3": "NOT RUN"
-    },
-    "named": "FAIL at step 1"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "326fa36de0df8530877eee55e64d3b90721a148b34c8e6aeba78a5440cf2fd3b"
   },
   "decided_by": "An integer of 0 or more: the depth of citation the checker follows"
 }

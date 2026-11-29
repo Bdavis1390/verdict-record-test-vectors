@@ -24,14 +24,14 @@
     "inputs_from_evidence_only": true
   },
   "policy_sha256": "04d0af352b956fb0f1ce70d3a8cc0614f7ccb667ab65ae24a3ed3d0a89f9c2d5",
-  "expected": {
-    "state": "held",
-    "steps": {
-      "1": "PASS",
-      "2": "NOT RUN",
-      "3": "NOT RUN"
-    },
-    "named": "NOT RUN at step 2"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "76c73f2d0e6fb4e5cfe6892fe3cec9e8bbc580a7a5b2c640a2e41df212fca146"
   },
   "hold": [
     "appendix_a2_rule.py",

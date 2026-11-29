@@ -3,7 +3,12 @@ compares each with its expected answer. Also checks, over every report, the repo
 D39 (lines 453-457: no word that speaks for the whole record; a summary line naming the state and every step) and
 D40 (lines 459-463: the upper time bound and the policy's digest over its canonical form are stated).
 
-Usage: python3 run_all.py [--draft <draft xml>]        (the -03 XML as posted: drafts/draft-wright-verdict-record-03.xml)
+Usage: python3 run_all.py [--reveal <reveal json>] [--draft <draft xml>]   (-03 as posted: drafts/draft-wright-verdict-record-03.xml)
+       From 30 Nov 2026 the cases publish each expected answer only as a commitment (README, "Answers as
+       commitments"). Without --reveal this runs every vector and checks every report's duties, and compares no
+       answer; tools/answer_seal.py writes the answers and checks them against the commitments. With --reveal (the
+       file Sencor publishes after a run), the plain answers in it are compared as before. A case that still
+       carries a plain answer makes the run exit 1.
        exit 0 when every vector agrees and every report meets D39 and D40. From -03 on, each vector also states the
        step or section the check names (expected.named, -03 Sections 2.1 and 4.1) and, where a policy carries members
        -03 does not define, which the report names as not used (expected.policy_members_not_used). With --draft, a
@@ -30,6 +35,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import vrcheck  # noqa: E402
 import check_pointers  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "tools"))
+import answer_seal  # noqa: E402
 
 WORD = re.compile(r"\b(%s)\b" % "|".join(vrcheck.FORBIDDEN_WORDS), re.I)
 
@@ -94,11 +101,24 @@ def main():
     draft = None
     if "--draft" in sys.argv:
         draft = draft_text(sys.argv[sys.argv.index("--draft") + 1])
-    agree = decided = undecided = 0
+    reveal = None
+    if "--reveal" in sys.argv:
+        reveal = json.load(open(sys.argv[sys.argv.index("--reveal") + 1], encoding="utf-8"))["cases"]
+    plain = answer_seal.plain_answers()
+    for rel in plain:
+        print("PLAIN ANSWER", rel, "(seal it: tools/answer_seal.py seal <reveal outside this repository>)")
+    agree = decided = undecided = compared = 0
     for p in paths:
         v = json.load(open(p, encoding="utf-8"))
         got = vrcheck.run_vector(v)
-        e = v["expected"]
+        if reveal is None:
+            probs = report_problems(v, got)
+            agree += not probs
+            if probs:
+                print("DIFFERS", os.path.basename(p), "report duties:", probs)
+            continue
+        compared += 1
+        e = reveal[v["name"]]["plain"]["expected"]
         same = got["state"] == e["state"] and (e["steps"] is None or got["steps"] == e["steps"])
         if "body_inputs_read" in e:
             same = same and got.get("body_inputs_read", []) == e["body_inputs_read"]
@@ -123,7 +143,11 @@ def main():
         agree += same and not probs
         if not same or probs:
             print("DIFFERS", os.path.basename(p), got["state"], got.get("steps"), got.get("reasons"), probs)
-    print("vectors run %d, agreeing %d" % (len(paths), agree))
+    if reveal is None:
+        print("vectors run %d, reports meeting their duties %d; answers compared 0 (they are commitments: "
+              "tools/answer_seal.py answers, then verify against the reveal)" % (len(paths), agree))
+    else:
+        print("vectors run %d, agreeing %d (answers compared from the reveal: %d)" % (len(paths), agree, compared))
     if draft is not None:
         print("decided_by sentences found in the draft %d, not found %d" % (decided, undecided))
     absent, stale, counted = check_pointers.repo_problems(HERE)
@@ -140,7 +164,7 @@ def main():
                 print("DRAFT POINTER ABSENT %s %s (%s)" % (kind, ptr, note))
         print("pointers the draft makes into this repository: %d, present %d, absent %d; other repositories' commits %d"
               % (len(rows), sum(r[2] is True for r in rows), len(dabsent), sum(r[2] is None for r in rows)))
-    return 0 if agree == len(paths) and not absent and not stale and not dabsent else 1
+    return 0 if agree == len(paths) and not absent and not stale and not dabsent and not plain else 1
 
 
 if __name__ == "__main__":

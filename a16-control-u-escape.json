@@ -22,11 +22,14 @@
     "citation_depth": 2
   },
   "policy_sha256": "6afea749c95add33e085c577d6e92876d03d817701b2c740926dad72b9e060f8",
-  "expected": {
-    "state": "refused",
-    "steps": null,
-    "no_step_runs": true,
-    "named": "Section 2.1"
+  "answer_commitment": {
+    "method": "vectors-answer-commitment/1",
+    "fields": [
+      "state",
+      "named",
+      "steps"
+    ],
+    "sha256": "11c313b0e27060e7965bf4d2e21e8c2c605ecf15afc8790e10403b783efd7558"
   },
   "decided_by": "each written as \\b, \\t, \\n, \\f or \\r where one of those applies and otherwise as \\u followed by four lowercase hex digits"
 }

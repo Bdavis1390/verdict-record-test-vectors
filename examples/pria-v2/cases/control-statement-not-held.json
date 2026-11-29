@@ -18,8 +18,12 @@
   "inputs_from_evidence_only": true
  },
  "upper_time_bound": "2026-11-26T22:00:00.000000Z",
- "expected": {
-  "state": "held"
+ "answer_commitment": {
+  "method": "vectors-answer-commitment/1",
+  "fields": [
+   "state"
+  ],
+  "sha256": "9c9188d9fc3c63eae21f1e9fd82fcba523129717b704dc8e0bcb54e6ed9727e3"
  },
  "hold": [
   "../examples/pria-v2/held/pria_formats.py",
