@@ -141,8 +141,9 @@ records. It is here byte for byte as it is in Sencor's workspace (SHA-256
 published at a public location. That text is older than this copy. It stays unchanged, because the SHA-256 of the
 bytes is what binds a record to the rule. A later version that names this location will be a new file.
 
-Hold it with `python3 vrcheck.py --hold held/sencor_own_decisions_v1.py <case file>`. Its licence is not decided:
-the Licence section below does not cover it.
+Hold it with `python3 vrcheck.py --hold held/sencor_own_decisions_v1.py <case file>`. It is offered under the
+BSD 3-Clause Licence, as the Licence section below says. The licence is not written into the module, because a
+header would change its bytes and so its SHA-256.
 
 ## Test-only evidence formats
 
@@ -409,5 +410,6 @@ it is not draft text.
 
 ## Licence
 
-The vectors and the reference checker are offered under the Revised BSD Licence, the terms the IETF uses for code
-components.
+The vectors, the reference checker and Sencor's own rule module `held/sencor_own_decisions_v1.py` are offered under
+the BSD 3-Clause Licence (the Revised BSD Licence), the terms the IETF uses for code components. The copyright holder
+is Sencor AI, S.L. The full text is in `LICENSE`.
