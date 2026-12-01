@@ -10,6 +10,7 @@ another party's checker exists, the example runs it too and reports agreement an
 | `mckenna-tier2-v2/` | Sarah McKenna | built conduct data; her -03 text decides each case | none exists | 20 of 20 as expected; 20 of 20 deciding sentences in her -03 |
 | `../scitt-composition/` | Justin Dobson, Ziya Yetiş | Justin's registered vectors and Ziya's signed digest list | Justin's `verify_vector.py` (receipts and publisher check) | see that directory |
 | `scitt-profile/` | Jon Geater (request) | the four scitt-composition records as SCITT Signed Statements, registered through SCRAPI on scittles; sebbi.pro's MMR Receipts | scitt-cose 0.5.0 (Action State Group); forestrie merklelog 0.7.1 | 4 of 4 pass; sebbi.pro Receipts refused by scitt-cose for vds 3 |
+| `open-issue-9/` | the SCITT common-layer group | the late-correction verdict as registered at sebbi.pro, with its Receipt; Laurent Lemonnier's PRIA V2 statement and Receipt | none | see that directory |
 
 Owed and not yet here:
 
