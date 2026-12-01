@@ -9,6 +9,10 @@ Two rules for the digest a reference carries:
   B  Sig_structure: SHA-256 over ["Signature1", protected, h'', payload] ([STMT-ID] Section 5.1), and the issuer
      signature checked as a separate step (RFC 9052 Section 4.4).
   B0 is B's digest alone, with no signature step, to show Laurent Lemonnier's control.
+  C  the Signed Statement as registered: SHA-256 over the COSE_Sign1 with tag 18, its unprotected header replaced by
+     an empty map, and the protected header, payload and signature as received. This is the data-hash of
+     draft-ietf-scitt-receipts-ccf-profile-06 Section 2.2 and the entry-digest of
+     draft-ietf-scitt-receipts-mmr-profile-01 Section 4.1, recovered by the four steps of the CCF text.
 
 Records (real, published):
   verdict   Sencor's verdict record, late-correction v1, as registered at sebbi.pro
@@ -62,6 +66,13 @@ def sig_ok(pub, pb, payload, sig):
         return False
 
 
+def registered_form(b):
+    """CCF -06 Section 2.2: take the COSE_Sign1, replace its unprotected header with an empty map, keep tag 18 and the
+    encoded protected header, payload and signature as received, and hash the result."""
+    pb, _unprot, payload, sig = parts(b)
+    return build(pb, {}, payload, sig)
+
+
 def key_from_cnf(pb):
     p = cbor2.loads(pb)
     x = p[15][8][1][-2]
@@ -97,7 +108,7 @@ for name, r in records.items():
         "sig-byte-changed": build(pb, {}, payload, bad),
         "receipt-and-sig": build(pb, {394: [r["receipt"]]}, payload, bad),
     }
-    refA, refB = H(st), H(tbs(pb, payload))
+    refA, refB, refC = H(st), H(tbs(pb, payload)), H(registered_form(st))
     rows = {}
     for f, b in forms.items():
         fpb, fun, fpay, fsig = parts(b)
@@ -113,10 +124,13 @@ for name, r in records.items():
             bb = "refuse"
         else:
             bb = "indeterminate (no issuer key verifies)"
+        c = "accept" if H(registered_form(b)) == refC else "refuse"
         rows[f] = {"bytes": len(b), "sha256_envelope": H(b), "sha256_sig_structure": H(tbs(fpb, fpay)),
-                   "signature_verifies": s, "right": RIGHT[f],
-                   "rule_A_whole_envelope": a, "rule_B0_sig_structure_only": b0, "rule_B_sig_structure_plus_signature": bb}
-        for rule in ("rule_A_whole_envelope", "rule_B0_sig_structure_only", "rule_B_sig_structure_plus_signature"):
+                   "sha256_registered_form": H(registered_form(b)), "signature_verifies": s, "right": RIGHT[f],
+                   "rule_A_whole_envelope": a, "rule_B0_sig_structure_only": b0, "rule_B_sig_structure_plus_signature": bb,
+                   "rule_C_registered_form": c}
+        for rule in ("rule_A_whole_envelope", "rule_B0_sig_structure_only", "rule_B_sig_structure_plus_signature",
+                     "rule_C_registered_form"):
             k = res["tally"].setdefault(rule, {"right": 0, "wrong": 0, "not_established": 0})
             if rows[f][rule].startswith("indeterminate"):
                 k["not_established"] += 1
@@ -125,13 +139,15 @@ for name, r in records.items():
             else:
                 k["wrong"] += 1
     res["records"][name] = {"source": r["source"], "statement_sha256": refA, "sig_structure_sha256": refB,
+                            "registered_form_sha256": refC,
                             "receipt_sha256": H(r["receipt"]), "issuer_key": pub_note,
                             "registered_signature_verifies": reg_sig_ok, "forms": rows}
 open(out, "w").write(json.dumps(res, indent=1, sort_keys=True) + "\n")
 for n, r in res["records"].items():
     print("==", n, "|", r["issuer_key"])
-    print("   %-18s %-7s %-6s %-6s %-6s %s" % ("form", "right", "A", "B0", "B", "sig"))
+    print("   %-18s %-7s %-6s %-6s %-6s %-6s %s" % ("form", "right", "A", "B0", "B", "C", "sig"))
     for f, row in r["forms"].items():
-        print("   %-18s %-7s %-6s %-6s %-6s %s" % (f, row["right"], row["rule_A_whole_envelope"],
-              row["rule_B0_sig_structure_only"], row["rule_B_sig_structure_plus_signature"][:6], row["signature_verifies"]))
+        print("   %-18s %-7s %-6s %-6s %-6s %-6s %s" % (f, row["right"], row["rule_A_whole_envelope"],
+              row["rule_B0_sig_structure_only"], row["rule_B_sig_structure_plus_signature"][:6],
+              row["rule_C_registered_form"], row["signature_verifies"]))
 print("tally", json.dumps(res["tally"]))

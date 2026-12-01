@@ -11,6 +11,10 @@ entry still gives the digest of the exact bytes the checker holds.
 - B: SHA-256 over the COSE Sig_structure (RFC 9052, Section 4.4), and the issuer signature checked as a separate step.
 - B0 is B without the signature step. It is reported to show Laurent Lemonnier's control: a changed signature byte
   leaves the Sig_structure unchanged (SCITT thread, 30 November 2026).
+- C: SHA-256 over the Signed Statement as registered: the COSE_Sign1 with tag 18, its unprotected header replaced by
+  an empty map, and the other elements as received. This is the data-hash of draft-ietf-scitt-receipts-ccf-profile-06
+  (Section 2.2) and the entry-digest of draft-ietf-scitt-receipts-mmr-profile-01 (Section 4.1). The test recovers it
+  by the four steps of the CCF text.
 
 ## The records
 
@@ -36,7 +40,7 @@ Each reference is made from the record as registered, before any Receipt.
     python3 examples/open-issue-9/oi9_test.py
 
 It needs `cbor2` and `cryptography`, and reads nothing from the network. It writes `result.json` beside itself and
-prints, for each record and form, the answer of A, B0 and B, and a tally of right and wrong answers per rule.
+prints, for each record and form, the answer of A, B0, B and C, and a tally of right and wrong answers per rule.
 
 ## Credit
 
